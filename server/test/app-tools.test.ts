@@ -843,6 +843,13 @@ describe("artifacts, web and diagrams", () => {
     const doc = JSON.parse(textOf(current)) as { nodes: { text: string }[] };
     expect(doc.nodes.map((node) => node.text)).toContain("Star product");
 
+    const badContent = await run(byName(tools, "canvas_create"), {
+      template_id: "swot_analysis",
+      content: { unknown_key: "x" },
+    });
+    expect(badContent.isError).toBe(true);
+    expect(textOf(badContent)).toContain("no content slots matched template swot_analysis");
+
     const missing = await run(byName(tools, "canvas_get"), { canvas_id: "cv_missing" });
     expect(missing.isError).toBe(true);
     expect(textOf(missing)).toContain("canvas not found");
