@@ -26,22 +26,11 @@ func TestCanvasListLoadsWhenAConversationOpens(t *testing.T) {
 	}
 }
 
-// 画布工具结果应当在对话里显示卡片，点 Open 打开只读弹窗。
+// 对话顶部的画布架为每张画布显示卡片，点 Open 打开弹窗。
 func TestCanvasCardOpensReadOnlyModal(t *testing.T) {
 	q := newQueue()
 	a := newTestApp(t, q)
-	ref := conversation.CanvasRef{ID: "cv_1", Title: "注册流程", Revision: 1}
-	a.chat = conversation.State{
-		Conversation: 1,
-		Messages: []conversation.Message{{
-			Key: "e1", Role: "tool", Done: true,
-			Tool: &conversation.ToolCall{
-				CallID: "c1", Name: "canvas_create", Status: "ok",
-				Output: `{"canvas_id":"cv_1","title":"注册流程","revision":1}`,
-				Canvas: &ref,
-			},
-		}},
-	}
+	a.cv.canvasOrder = []string{"cv_1"}
 	a.cv.canvases = map[string]conversation.Canvas{
 		"cv_1": {
 			ID: "cv_1", Title: "注册流程", Revision: 1,
@@ -521,5 +510,86 @@ func TestCanvasDragNodeIntoContainerSetsParent(t *testing.T) {
 		if node.ID == "out" && node.Parent != "box" {
 			t.Fatalf("node not parented: %+v", node)
 		}
+	}
+}
+
+func addSecondCanvas(a *app) {
+	a.cv.canvases["cv_2"] = conversation.Canvas{
+		ID: "cv_2", Title: "Second canvas", Revision: 5,
+		Nodes: []conversation.CanvasNode{{ID: "only", Kind: "rect", X: 10, Y: 10, W: 80, H: 40, Text: "Only", FontSize: 14}},
+	}
+	a.cv.canvasOrder = append(a.cv.canvasOrder, "cv_2")
+}
+
+func TestCanvasSwitcherRenamesAndDeletes(t *testing.T) {
+	a, tt, fs, q := openEditableCanvas(t)
+	addSecondCanvas(a)
+	tt.Frame()
+
+	if err := tt.Click(a.tr("canvas.switchTo", "title", "Second canvas")); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if a.cv.canvasID != "cv_2" {
+		t.Fatalf("switch to %q", a.cv.canvasID)
+	}
+
+	if err := tt.Click(a.tr("canvas.rename")); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Type(" renamed")
+	if err := tt.Click(a.tr("canvas.save")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "rename", func() bool { return !a.cv.canvasDlgOpen })
+	if got := a.cv.canvases["cv_2"].Title; got != "Second canvas renamed" {
+		t.Fatalf("renamed to %q", got)
+	}
+
+	if err := tt.Click(a.tr("canvas.delete")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "delete", func() bool { return len(a.cv.canvasOrder) == 1 })
+	if a.cv.canvasID != "cv_1" || len(a.cv.canvases) != 1 {
+		t.Fatalf("after delete: current %q, %d canvases", a.cv.canvasID, len(a.cv.canvases))
+	}
+	if len(fs.callsTo("canvas.rename")) != 1 || len(fs.callsTo("canvas.delete")) != 1 {
+		t.Fatalf("calls rename=%d delete=%d", len(fs.callsTo("canvas.rename")), len(fs.callsTo("canvas.delete")))
+	}
+}
+
+func TestCanvasCreateFromShelf(t *testing.T) {
+	a, tt, fs, q := openEditableCanvas(t)
+	a.cv.canvasOpen = false
+	tt.Frame()
+	if err := tt.Click(a.tr("canvas.new")); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click(a.tr("canvas.create")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "create canvas", func() bool { return len(a.cv.canvasOrder) == 2 && !a.cv.canvasDlgOpen })
+	if a.cv.canvasID == "" || len(a.cv.canvases) != 2 {
+		t.Fatalf("create: current %q, %d canvases", a.cv.canvasID, len(a.cv.canvases))
+	}
+	if len(fs.callsTo("canvas.create")) != 1 {
+		t.Fatal("create not sent")
+	}
+}
+
+func TestCanvasDeleteLastShowsEmptyState(t *testing.T) {
+	a, tt, _, q := openEditableCanvas(t)
+	if err := tt.Click(a.tr("canvas.delete")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "delete last", func() bool { return len(a.cv.canvasOrder) == 0 && a.cv.canvasID == "" })
+	tt.Frame()
+	if !tt.HasText(a.tr("canvas.noneOpen")) {
+		t.Fatalf("empty state missing; texts %v", tt.Texts())
+	}
+	if !tt.HasText(a.tr("canvas.new")) {
+		t.Fatal("new canvas button missing")
 	}
 }

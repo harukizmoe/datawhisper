@@ -504,6 +504,18 @@ func (f *fakeService) serve(in io.Reader, out io.Writer) {
 			}
 			f.mu.Unlock()
 			respond(req.ID, map[string]any{"canvases": []any{doc}})
+		case "canvas.create":
+			id := "cv_new"
+			doc := defaultFakeCanvas()
+			doc["id"], doc["title"], doc["revision"] = id, params["title"], 1
+			doc["nodes"], doc["edges"] = []any{}, []any{}
+			respond(req.ID, map[string]any{"canvas": doc})
+		case "canvas.rename":
+			doc := defaultFakeCanvas()
+			doc["id"], doc["title"], doc["revision"] = params["canvasId"], params["title"], 3
+			respond(req.ID, map[string]any{"canvas": doc})
+		case "canvas.delete":
+			respond(req.ID, map[string]any{"ok": true})
 		case "canvas.apply":
 			f.mu.Lock()
 			if f.conflict {

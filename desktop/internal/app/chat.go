@@ -74,6 +74,15 @@ type chatView struct {
 	canvasRedo map[string][]canvasHistory
 	// clipboard 是应用内画布剪贴板，可跨画布粘贴；只存在内存里。
 	canvasClipboard *canvasClipboard
+	// canvasOrder 保持服务端文档里的画布顺序；map 只用于按 id 查。
+	canvasOrder []string
+	// 新建/改名对话框。
+	canvasDlgOpen     bool
+	canvasDlgMode     string
+	canvasDlgTitle    string
+	canvasDlgTemplate string
+	canvasDlgErr      string
+	canvasDlgBusy     bool
 
 	// 斜杠命令目录（command.list）。
 	commands []service.Command
@@ -171,6 +180,8 @@ func (v *chatView) resetConversation() {
 	v.canvasEdgeSel, v.canvasEdgeEditing, v.canvasEdgeDraft, v.canvasConnect = "", false, "", nil
 	v.canvasDrag, v.canvasGeom, v.canvasErr, v.canvasPending = nil, canvasGeom{}, "", false
 	v.canvasUndo, v.canvasRedo = nil, nil
+	v.canvasOrder, v.canvasClipboard = nil, nil
+	v.canvasDlgOpen, v.canvasDlgMode, v.canvasDlgTitle, v.canvasDlgTemplate, v.canvasDlgErr, v.canvasDlgBusy = false, "", "", "", "", false
 	v.tasks, v.tasksOpen, v.taskCalls = nil, false, 0
 	v.composerSeen, v.wantFocus, v.blurSince, v.menuOpen = false, false, time.Time{}, false
 	v.ttftStart, v.ttft, v.ttftSeen = time.Time{}, 0, nil

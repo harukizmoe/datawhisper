@@ -69,3 +69,31 @@ func (c *Client) ApplyCanvas(ctx context.Context, conv int, canvasID string, bas
 	}, &out)
 	return out.Canvas, err
 }
+
+// CreateCanvas 在会话里新建一张画布；templateID 为空时用 blank_canvas。
+func (c *Client) CreateCanvas(ctx context.Context, conv int, title, templateID string) (Canvas, error) {
+	var out struct {
+		Canvas Canvas `json:"canvas"`
+	}
+	params := map[string]any{"conversationId": conv, "title": title}
+	if templateID != "" {
+		params["templateId"] = templateID
+	}
+	err := c.callInto(ctx, "canvas.create", params, &out)
+	return out.Canvas, err
+}
+
+// RenameCanvas 改名；服务端把 revision 加一。
+func (c *Client) RenameCanvas(ctx context.Context, conv int, canvasID, title string) (Canvas, error) {
+	var out struct {
+		Canvas Canvas `json:"canvas"`
+	}
+	err := c.callInto(ctx, "canvas.rename", map[string]any{"conversationId": conv, "canvasId": canvasID, "title": title}, &out)
+	return out.Canvas, err
+}
+
+// DeleteCanvas 删除一张画布。
+func (c *Client) DeleteCanvas(ctx context.Context, conv int, canvasID string) error {
+	_, err := c.Call(ctx, "canvas.delete", map[string]any{"conversationId": conv, "canvasId": canvasID})
+	return err
+}

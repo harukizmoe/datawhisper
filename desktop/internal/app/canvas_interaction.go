@@ -395,6 +395,9 @@ func (a *app) mergeCanvas(updated service.Canvas) {
 	if a.cv.canvases == nil {
 		a.cv.canvases = map[string]conversation.Canvas{}
 	}
+	if _, exists := a.cv.canvases[updated.ID]; !exists {
+		a.cv.canvasOrder = append(a.cv.canvasOrder, updated.ID)
+	}
 	a.cv.canvases[updated.ID] = canvasFromService(updated)
 }
 

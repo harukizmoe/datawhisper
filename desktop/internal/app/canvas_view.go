@@ -52,11 +52,22 @@ func (a *app) loadCanvases() {
 				return
 			}
 			canvases := make(map[string]conversation.Canvas, len(list))
+			order := make([]string, 0, len(list))
 			for _, item := range list {
 				canvas := canvasFromService(item)
 				canvases[canvas.ID] = canvas
+				order = append(order, canvas.ID)
 			}
 			a.cv.canvases = canvases
+			a.cv.canvasOrder = order
+			if a.cv.canvasID != "" {
+				if _, ok := canvases[a.cv.canvasID]; !ok {
+					a.cv.canvasID = ""
+					if len(order) > 0 {
+						a.cv.canvasID = order[0]
+					}
+				}
+			}
 		})
 	}()
 }
@@ -129,7 +140,9 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 		ui.Column(c).Width(width).Gap(8).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, icons.Chart).TextColor(t.Accent)
-				ui.Text(c, title).Bold().SingleLine().Grow(1).MinWidth(0).Tooltip(title)
+				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+					a.canvasSwitcher(c, t, title)
+				})
 				ui.Text(c, a.tr("canvas.revision", "revision", itoa(canvas.Revision))).FontSize(a.fs(textCaption)).TextColor(t.TextMuted)
 				if iconButton(c, icons.Close, a.tr("chat.close")).Clicked() {
 					a.cv.canvasOpen = false
@@ -147,7 +160,11 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 			case !ok:
 				body.Children(func() {
 					ui.Spacer(c)
-					ui.Text(c, a.tr("canvas.loading")).TextColor(t.TextMuted)
+					ui.Text(c, a.tr("canvas.noneOpen")).TextColor(t.TextMuted)
+					if ui.Button(c, a.tr("canvas.new")).Clicked() {
+						a.openCanvasDialog("new")
+					}
+					ui.Spacer(c)
 				})
 			case len(canvas.Nodes) == 0:
 				body.Children(func() {
