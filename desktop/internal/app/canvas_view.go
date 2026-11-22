@@ -144,6 +144,14 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 					a.canvasSwitcher(c, t, title)
 				})
 				ui.Text(c, a.tr("canvas.revision", "revision", itoa(canvas.Revision))).FontSize(a.fs(textCaption)).TextColor(t.TextMuted)
+				ui.PopoverMenuButton(c, a.tr("canvas.export"), func(m *ui.Menu) {
+					if m.Item(a.tr("canvas.exportPNG")).Chosen() {
+						a.exportCanvas("png")
+					}
+					if m.Item(a.tr("canvas.exportSVG")).Chosen() {
+						a.exportCanvas("svg")
+					}
+				}).Tooltip(a.tr("canvas.exportTip"))
 				if iconButton(c, icons.Close, a.tr("chat.close")).Clicked() {
 					a.cv.canvasOpen = false
 				}

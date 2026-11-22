@@ -10,6 +10,7 @@ import (
 	"datawhisper/desktop/internal/conversation"
 	"datawhisper/desktop/internal/icons"
 	"datawhisper/desktop/internal/service"
+	mygo "github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -252,4 +253,35 @@ func (a *app) canvasHeaderButton(c *ui.Context) {
 			a.openCanvasDialog("new")
 		}
 	}
+}
+
+// exportCanvas 让用户选择保存位置，导出当前画布；导出不改文档或 revision。
+func (a *app) exportCanvas(format string) {
+	canvas, ok := a.cv.canvases[a.cv.canvasID]
+	if !ok {
+		return
+	}
+	ext := format
+	label := "PNG"
+	if format == "svg" {
+		label = "SVG"
+	}
+	path, err := mygo.Dialog.Save(mygo.SaveDialogOptions{
+		Title:       a.tr("canvas.exportTitle"),
+		DefaultPath: canvasFileName(canvas.Title, ext),
+		Filters:     []mygo.FileFilter{{Name: label, Extensions: []string{ext}}},
+	})
+	if err != nil || path == "" {
+		return
+	}
+	go func() {
+		werr := exportCanvasToFile(canvas, format, path)
+		a.post(func() {
+			if werr != nil {
+				a.cv.canvasErr = a.tr("canvas.exportFailed", "error", werr.Error())
+			} else {
+				a.cv.canvasErr = ""
+			}
+		})
+	}()
 }
