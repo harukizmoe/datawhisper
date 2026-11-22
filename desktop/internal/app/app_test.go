@@ -139,6 +139,55 @@ func applyFakeCanvasOps(doc map[string]any, raw any) {
 				edges, _ := doc["edges"].([]any)
 				doc["edges"] = append(edges, edge)
 			}
+		case "update_edge":
+			id, _ := op["id"].(string)
+			patch, _ := op["patch"].(map[string]any)
+			edges, _ := doc["edges"].([]any)
+			for _, entry := range edges {
+				edge, _ := entry.(map[string]any)
+				if edge["id"] == id {
+					for key, value := range patch {
+						edge[key] = value
+					}
+				}
+			}
+		case "delete_edge":
+			id, _ := op["id"].(string)
+			edges, _ := doc["edges"].([]any)
+			kept := make([]any, 0, len(edges))
+			for _, entry := range edges {
+				edge, _ := entry.(map[string]any)
+				if edge["id"] != id {
+					kept = append(kept, edge)
+				}
+			}
+			doc["edges"] = kept
+		case "delete_node":
+			id, _ := op["id"].(string)
+			removed := map[string]bool{id: true}
+			for _, entry := range nodes {
+				node, _ := entry.(map[string]any)
+				if parent, _ := node["parent"].(string); removed[parent] {
+					removed[node["id"].(string)] = true
+				}
+			}
+			kept := make([]any, 0, len(nodes))
+			for _, entry := range nodes {
+				node, _ := entry.(map[string]any)
+				if !removed[node["id"].(string)] {
+					kept = append(kept, node)
+				}
+			}
+			nodes = kept
+			edges, _ := doc["edges"].([]any)
+			keptEdges := make([]any, 0, len(edges))
+			for _, entry := range edges {
+				edge, _ := entry.(map[string]any)
+				if !removed[edge["from"].(string)] && !removed[edge["to"].(string)] {
+					keptEdges = append(keptEdges, edge)
+				}
+			}
+			doc["edges"] = keptEdges
 		}
 	}
 	doc["nodes"] = nodes

@@ -58,7 +58,12 @@ type chatView struct {
 	canvasSel     map[string]bool
 	canvasEditing string
 	canvasDraft   string
-	canvasDrag    *canvasDrag
+	// 连线选中、连线标签编辑与从连接点拖出的预览。
+	canvasEdgeSel     string
+	canvasEdgeEditing bool
+	canvasEdgeDraft   string
+	canvasConnect     *canvasConnect
+	canvasDrag        *canvasDrag
 	// canvasMarquee 是框选时正在拖出的矩形（绘制区本地坐标）。
 	canvasMarquee *ui.Rect
 	canvasGeom    canvasGeom
@@ -163,6 +168,7 @@ func (v *chatView) resetConversation() {
 	v.canvasOpen, v.canvasID = false, ""
 	v.canvases, v.canvasCalls = nil, -1
 	v.canvasSel, v.canvasEditing, v.canvasDraft = nil, "", ""
+	v.canvasEdgeSel, v.canvasEdgeEditing, v.canvasEdgeDraft, v.canvasConnect = "", false, "", nil
 	v.canvasDrag, v.canvasGeom, v.canvasErr, v.canvasPending = nil, canvasGeom{}, "", false
 	v.canvasUndo, v.canvasRedo = nil, nil
 	v.tasks, v.tasksOpen, v.taskCalls = nil, false, 0

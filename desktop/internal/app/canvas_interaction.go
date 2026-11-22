@@ -27,6 +27,12 @@ type canvasGeom struct {
 	body       ui.Rect
 }
 
+type canvasConnect struct {
+	from string
+	port string
+	x, y float32
+}
+
 type canvasDrag struct {
 	kind   string // move / resize / marquee
 	handle string // nw, n, ne, e, se, s, sw, w
@@ -715,6 +721,10 @@ const canvasRoles = "default accent success warning danger muted"
 // canvasStyleBar 是选中节点的语义样式条；多选时显示对齐/分布。
 func (a *app) canvasStyleBar(c *ui.Context, t *ui.Theme) {
 	nodes := a.selectedNodes()
+	if len(nodes) == 0 && a.cv.canvasEdgeSel != "" {
+		a.canvasEdgeToolbar(c, t)
+		return
+	}
 	if len(nodes) == 0 {
 		// 固定高度：选中时插入按钮不能改变绘制区位置，否则指针捕获会在重建时丢失。
 		ui.Column(c).Height(92).Children(func() {
@@ -791,6 +801,39 @@ func (a *app) canvasMultiToolbar(c *ui.Context, t *ui.Theme, nodes []conversatio
 	})
 }
 
+func (a *app) canvasEdgeToolbar(c *ui.Context, t *ui.Theme) {
+	edge, ok := a.edgeByID(a.cv.canvasEdgeSel)
+	if !ok {
+		return
+	}
+	button := func(label string, active bool, act func()) {
+		b := ui.Button(c, "").Label(label).Tooltip(label)
+		if active {
+			b = b.Background(t.Accent.Alpha(0.16))
+		}
+		if b.Clicked() {
+			act()
+		}
+	}
+	ui.Column(c).Height(92).Gap(4).Children(func() {
+		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, a.tr("canvas.route")).FontSize(a.fs(textCaption)).TextColor(t.TextMuted).Width(56)
+			button(a.tr("canvas.routeStraight"), edge.Route == "straight", func() { a.setCanvasEdgeRoute(edge, "straight") })
+			button(a.tr("canvas.routeOrthogonal"), edge.Route == "orthogonal", func() { a.setCanvasEdgeRoute(edge, "orthogonal") })
+			button(a.tr("canvas.routeCurve"), edge.Route == "curve", func() { a.setCanvasEdgeRoute(edge, "curve") })
+		})
+		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, a.tr("canvas.arrow")).FontSize(a.fs(textCaption)).TextColor(t.TextMuted).Width(56)
+			button(a.tr("canvas.arrowNone"), edge.Arrow == "none", func() { a.setCanvasEdgeArrow(edge, "none") })
+			button(a.tr("canvas.arrowEnd"), edge.Arrow == "end", func() { a.setCanvasEdgeArrow(edge, "end") })
+			button(a.tr("canvas.arrowBoth"), edge.Arrow == "both", func() { a.setCanvasEdgeArrow(edge, "both") })
+			button(a.tr("canvas.dashed"), edge.Dashed, func() { a.setCanvasEdgeDashed(edge, !edge.Dashed) })
+			button(a.tr("canvas.edgeLabel"), false, func() { a.startCanvasEdgeEdit() })
+			ui.Text(c, edge.Label).FontSize(a.fs(textCaption)).TextColor(t.TextMuted).SingleLine().MaxWidth(220)
+		})
+	})
+}
+
 func (a *app) setCanvasStyle(node conversation.CanvasNode, kind, role string) {
 	after := node
 	switch kind {
@@ -813,6 +856,235 @@ func (a *app) setCanvasFontSize(node conversation.CanvasNode, size float64) {
 	a.commitCanvasNode(node, after)
 }
 
+// canvasDescendants 返回这些节点及其所有子节点（容器整体移动/级联删除用）。
+func canvasDescendants(canvas conversation.Canvas, roots []string) []string {
+	chosen := map[string]bool{}
+	var out []string
+	var walk func(string)
+	walk = func(id string) {
+		if chosen[id] {
+			return
+		}
+		chosen[id] = true
+		out = append(out, id)
+		for _, node := range canvas.Nodes {
+			if node.Parent == id {
+				walk(node.ID)
+			}
+		}
+	}
+	for _, id := range roots {
+		walk(id)
+	}
+	return out
+}
+
+// containerFor 返回包含节点中心的最上层容器；排除自身与自己的子树，避免环。
+func containerFor(canvas conversation.Canvas, node conversation.CanvasNode, exclude map[string]bool) string {
+	cx, cy := node.X+node.W/2, node.Y+node.H/2
+	for i := len(canvas.Nodes) - 1; i >= 0; i-- {
+		container := canvas.Nodes[i]
+		if container.Kind != "container" || container.ID == node.ID || exclude[container.ID] {
+			continue
+		}
+		if cx >= container.X && cx <= container.X+container.W && cy >= container.Y && cy <= container.Y+container.H {
+			return container.ID
+		}
+	}
+	return ""
+}
+
+func (a *app) createCanvasEdge(from, to string) {
+	canvas, ok := a.cv.canvases[a.cv.canvasID]
+	if !ok || from == "" || to == "" || from == to {
+		return
+	}
+	suffix := time.Now().UnixNano()
+	id := fmt.Sprintf("e_%d", suffix)
+	for _, edge := range canvas.Edges {
+		if edge.ID == id {
+			suffix++
+			id = fmt.Sprintf("e_%d", suffix)
+		}
+	}
+	edge := conversation.CanvasEdge{
+		ID: id, From: from, To: to, Route: "orthogonal", Arrow: "end",
+		Style: conversation.CanvasStyle{Fill: "default", Border: "default", Text: "default"},
+	}
+	canvas.Edges = append(canvas.Edges, edge)
+	a.cv.canvases[canvas.ID] = canvas
+	a.cv.canvasSel, a.cv.canvasEdgeSel = nil, edge.ID
+	a.saveCanvasOps(canvas.ID, canvas.Revision, []map[string]any{{"op": "add_edge", "edge": canvasEdgeObject(edge)}}, nil, func() { a.loadCanvases() })
+}
+
+func (a *app) edgeByID(id string) (conversation.CanvasEdge, bool) {
+	canvas, ok := a.cv.canvases[a.cv.canvasID]
+	if !ok {
+		return conversation.CanvasEdge{}, false
+	}
+	for _, edge := range canvas.Edges {
+		if edge.ID == id {
+			return edge, true
+		}
+	}
+	return conversation.CanvasEdge{}, false
+}
+
+func (a *app) updateCanvasEdge(before, after conversation.CanvasEdge) {
+	canvas, ok := a.cv.canvases[a.cv.canvasID]
+	if !ok || a.cv.canvasPending {
+		return
+	}
+	for i := range canvas.Edges {
+		if canvas.Edges[i].ID == after.ID {
+			canvas.Edges[i] = after
+			break
+		}
+	}
+	a.cv.canvases[canvas.ID] = canvas
+	a.saveCanvasOps(canvas.ID, canvas.Revision, []map[string]any{{"op": "update_edge", "id": after.ID, "patch": canvasEdgeObject(after)}}, nil, func() {
+		for i := range canvas.Edges {
+			if canvas.Edges[i].ID == before.ID {
+				canvas.Edges[i] = before
+				a.cv.canvases[canvas.ID] = canvas
+				break
+			}
+		}
+	})
+}
+
+func (a *app) setCanvasEdgeRoute(edge conversation.CanvasEdge, route string) {
+	after := edge
+	after.Route = route
+	if after.Route == edge.Route {
+		return
+	}
+	a.updateCanvasEdge(edge, after)
+}
+
+func (a *app) setCanvasEdgeArrow(edge conversation.CanvasEdge, arrow string) {
+	after := edge
+	after.Arrow = arrow
+	if after.Arrow == edge.Arrow {
+		return
+	}
+	a.updateCanvasEdge(edge, after)
+}
+
+func (a *app) setCanvasEdgeDashed(edge conversation.CanvasEdge, dashed bool) {
+	after := edge
+	after.Dashed = dashed
+	if after.Dashed == edge.Dashed {
+		return
+	}
+	a.updateCanvasEdge(edge, after)
+}
+
+func (a *app) startCanvasEdgeEdit() {
+	edge, ok := a.edgeByID(a.cv.canvasEdgeSel)
+	if !ok {
+		return
+	}
+	a.cv.canvasEdgeEditing, a.cv.canvasEdgeDraft = true, edge.Label
+}
+
+func (a *app) cancelCanvasEdgeEdit() {
+	a.cv.canvasEdgeEditing, a.cv.canvasEdgeDraft = false, ""
+}
+
+func (a *app) commitCanvasEdgeEdit() {
+	if !a.cv.canvasEdgeEditing {
+		return
+	}
+	text := a.cv.canvasEdgeDraft
+	edge, ok := a.edgeByID(a.cv.canvasEdgeSel)
+	a.cancelCanvasEdgeEdit()
+	if !ok || edge.Label == text {
+		return
+	}
+	after := edge
+	after.Label = text
+	a.updateCanvasEdge(edge, after)
+}
+
+// deleteCanvasSelection 原子删除选中的连线，或节点及其级联子节点、相连连线。
+func (a *app) deleteCanvasSelection() {
+	canvas, ok := a.cv.canvases[a.cv.canvasID]
+	if !ok || a.cv.canvasPending {
+		return
+	}
+	if a.cv.canvasEdgeSel != "" {
+		edge, found := a.edgeByID(a.cv.canvasEdgeSel)
+		if !found {
+			return
+		}
+		for i := range canvas.Edges {
+			if canvas.Edges[i].ID == edge.ID {
+				canvas.Edges = append(canvas.Edges[:i], canvas.Edges[i+1:]...)
+				break
+			}
+		}
+		a.cv.canvases[canvas.ID] = canvas
+		a.cv.canvasEdgeSel = ""
+		a.saveCanvasOps(canvas.ID, canvas.Revision, []map[string]any{{"op": "delete_edge", "id": edge.ID}}, nil, func() { a.loadCanvases() })
+		return
+	}
+	selected := a.selectedIDs()
+	if len(selected) == 0 {
+		return
+	}
+	selectedSet := map[string]bool{}
+	for _, id := range selected {
+		selectedSet[id] = true
+	}
+	// 只向服务端发最外层选中的节点；子树由服务端级联，避免重复删除同一次提交里的子节点。
+	var roots []string
+	byID := map[string]conversation.CanvasNode{}
+	for _, node := range canvas.Nodes {
+		byID[node.ID] = node
+	}
+	for _, id := range selected {
+		ancestor := byID[id].Parent
+		keep := true
+		for ancestor != "" {
+			if selectedSet[ancestor] {
+				keep = false
+				break
+			}
+			ancestor = byID[ancestor].Parent
+		}
+		if keep {
+			roots = append(roots, id)
+		}
+	}
+	removed := canvasDescendants(canvas, roots)
+	removedSet := map[string]bool{}
+	for _, id := range removed {
+		removedSet[id] = true
+	}
+	nodes := canvas.Nodes[:0]
+	for _, node := range canvas.Nodes {
+		if !removedSet[node.ID] {
+			nodes = append(nodes, node)
+		}
+	}
+	canvas.Nodes = nodes
+	edges := canvas.Edges[:0]
+	for _, edge := range canvas.Edges {
+		if !removedSet[edge.From] && !removedSet[edge.To] {
+			edges = append(edges, edge)
+		}
+	}
+	canvas.Edges = edges
+	a.cv.canvases[canvas.ID] = canvas
+	a.cv.canvasSel = nil
+	ops := make([]map[string]any, 0, len(roots))
+	for _, id := range roots {
+		ops = append(ops, map[string]any{"op": "delete_node", "id": id})
+	}
+	a.saveCanvasOps(canvas.ID, canvas.Revision, ops, nil, func() { a.loadCanvases() })
+}
+
 // canvasInput 处理绘制区的指针与键盘。拖动过程只改本地副本，释放时才提交。
 func (a *app) canvasInput(ev ui.InputEvent) bool {
 	if ev.Kind == ui.InputKeyDown && a.cv.canvasEditing == "" {
@@ -833,6 +1105,9 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 			return true
 		case command && ev.Key == ui.KeyD:
 			a.duplicateCanvasSelection()
+			return true
+		case ev.Key == ui.KeyDelete || ev.Key == ui.KeyBackspace:
+			a.deleteCanvasSelection()
 			return true
 		case ev.Key == ui.KeyLeft || ev.Key == ui.KeyRight || ev.Key == ui.KeyUp || ev.Key == ui.KeyDown:
 			step := 1.0
@@ -862,8 +1137,17 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 			a.commitCanvasEdit()
 			a.redraw()
 		}
+		if a.cv.canvasEdgeEditing {
+			a.commitCanvasEdgeEdit()
+			a.redraw()
+		}
 		if a.cv.canvasPending || !a.cv.canvasGeom.ok {
 			return false
+		}
+		if id, port, point, hit := portAt(canvas, a.cv.canvasGeom, ev.X, ev.Y); hit {
+			a.cv.canvasConnect = &canvasConnect{from: id, port: port, x: point.X, y: point.Y}
+			a.cv.canvasEdgeSel = ""
+			return true
 		}
 		if len(a.cv.canvasSel) == 1 {
 			_, node, single := a.selectedCanvas()
@@ -882,6 +1166,14 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 		}
 		node, hit := a.cv.canvasGeom.nodeAt(canvas, ev.X, ev.Y)
 		if !hit {
+			if edge, found := edgeAt(canvas, a.cv.canvasGeom, ev.X, ev.Y); found {
+				a.cv.canvasSel, a.cv.canvasEdgeSel = nil, edge.ID
+				if ev.Clicks >= 2 {
+					a.startCanvasEdgeEdit()
+				}
+				return true
+			}
+			a.cv.canvasEdgeSel = ""
 			if ev.Mods&ui.Shift == 0 {
 				a.cv.canvasSel = nil
 			}
@@ -889,6 +1181,7 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 			a.cv.canvasMarquee = &ui.Rect{X: ev.X, Y: ev.Y}
 			return true
 		}
+		a.cv.canvasEdgeSel = ""
 		if ev.Mods&ui.Shift != 0 {
 			a.toggleSelected(node.ID)
 			return true
@@ -901,22 +1194,39 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 			a.redraw()
 			return true
 		}
-		ids := a.selectedIDs()
+		// 容器整体移动时把子树一起带上；它们不改变选中集合。
+		ids := canvasDescendants(canvas, a.selectedIDs())
 		before := map[string]conversation.CanvasNode{}
 		for _, item := range canvas.Nodes {
-			if a.isSelected(item.ID) {
-				before[item.ID] = item
+			for _, id := range ids {
+				if item.ID == id {
+					before[id] = item
+					break
+				}
 			}
 		}
 		a.cv.canvasDrag = &canvasDrag{kind: "move", ids: ids, before: before, startX: ev.X, startY: ev.Y}
 		return true
 	case ui.InputPointerMove:
+		if a.cv.canvasConnect != nil {
+			a.cv.canvasConnect.x, a.cv.canvasConnect.y = ev.X, ev.Y
+			a.redraw()
+			return true
+		}
 		if a.cv.canvasDrag == nil {
 			return false
 		}
 		a.dragCanvasNode(ev)
 		return true
 	case ui.InputPointerUp:
+		if a.cv.canvasConnect != nil {
+			connect := *a.cv.canvasConnect
+			a.cv.canvasConnect = nil
+			if node, found := a.cv.canvasGeom.nodeAt(canvas, ev.X, ev.Y); found {
+				a.createCanvasEdge(connect.from, node.ID)
+			}
+			return true
+		}
 		if a.cv.canvasDrag == nil {
 			return false
 		}
@@ -928,9 +1238,23 @@ func (a *app) canvasInput(ev ui.InputEvent) bool {
 		}
 		if drag.moved {
 			changes := make([]canvasNodeChange, 0, len(drag.ids))
+			moving := map[string]bool{}
+			for _, id := range drag.ids {
+				moving[id] = true
+			}
 			for _, id := range drag.ids {
 				_, after, found := a.canvasNode(id)
 				if found && drag.before[id].ID != "" {
+					if after.Kind != "container" && after.Parent != drag.before[id].Parent {
+						// 已由拖动逻辑更新 parent 的节点不再重复判断。
+					}
+					if drag.before[id].Kind != "container" && !moving[drag.before[id].Parent] {
+						exclude := map[string]bool{}
+						for _, child := range canvasDescendants(canvas, []string{after.ID}) {
+							exclude[child] = true
+						}
+						after.Parent = containerFor(canvas, after, exclude)
+					}
 					changes = append(changes, canvasNodeChange{before: drag.before[id], after: after})
 				}
 			}
@@ -1061,6 +1385,41 @@ func (a *app) canvasTextOverlay(c *ui.Context, t *ui.Theme) {
 				case k.Key == ui.KeyEnter && k.Mods&(ui.Ctrl|ui.Super) != 0:
 					a.cv.canvasDraft = k.Text()
 					a.commitCanvasEdit()
+					a.redraw()
+					return true
+				}
+				return false
+			})
+	})
+}
+
+// canvasEdgeTextOverlay 在连线中点编辑标签；与节点文字一样只提交一次。
+func (a *app) canvasEdgeTextOverlay(c *ui.Context, t *ui.Theme) {
+	edge, ok := a.edgeByID(a.cv.canvasEdgeSel)
+	if !ok {
+		return
+	}
+	points := edgePoints(edge, a.cv.canvasGeom)
+	if len(points) < 2 {
+		return
+	}
+	mid := points[len(points)/2]
+	ui.Column(c).Absolute().Left(mid.X - 80).Top(mid.Y - 18).Width(160).Children(func() {
+		ui.TextInput(c, &a.cv.canvasEdgeDraft).
+			Label(a.tr("canvas.edgeLabel")).
+			Background(t.Surface).
+			BorderWidth(1).
+			BorderColor(t.Accent).
+			Focus().
+			OnTextKey(func(k ui.TextKey) bool {
+				switch k.Key {
+				case ui.KeyEscape:
+					a.cancelCanvasEdgeEdit()
+					a.redraw()
+					return true
+				case ui.KeyEnter:
+					a.cv.canvasEdgeDraft = k.Text()
+					a.commitCanvasEdgeEdit()
 					a.redraw()
 					return true
 				}

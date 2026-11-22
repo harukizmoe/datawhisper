@@ -67,8 +67,15 @@ func TestCanvasCardOpensReadOnlyModal(t *testing.T) {
 }
 
 func openEditableCanvas(t *testing.T) (*app, *ui.Tester, *fakeService, *uiQueue) {
+	return openEditableCanvasWith(t, nil)
+}
+
+func openEditableCanvasWith(t *testing.T, doc map[string]any) (*app, *ui.Tester, *fakeService, *uiQueue) {
 	t.Helper()
 	fs := newFakeService(t)
+	if doc != nil {
+		fs.canvas = doc
+	}
 	q := newQueue()
 	a := newTestApp(t, q)
 	tt := ui.NewTester(a.view, 1200, 900)
@@ -358,5 +365,161 @@ func TestCanvasAlignSelectionIsOneRevision(t *testing.T) {
 	canvas := a.cv.canvases["cv_1"]
 	if canvas.Revision != 3 || canvas.Nodes[0].X != canvas.Nodes[1].X {
 		t.Fatalf("align: revision %d nodes %+v", canvas.Revision, canvas.Nodes)
+	}
+}
+
+func canvasNodeRect(t *testing.T, a *app, tt *ui.Tester, id string) (body, rect ui.Rect) {
+	t.Helper()
+	body, ok := tt.Find(a.tr("canvas.surface"))
+	if !ok {
+		t.Fatal("canvas surface not found")
+	}
+	rect, ok = a.cv.canvasGeom.nodeRects[id]
+	if !ok {
+		t.Fatalf("node %s not rendered", id)
+	}
+	return body, rect
+}
+
+func TestCanvasConnectAndStyleEdge(t *testing.T) {
+	a, tt, fs, q := openEditableCanvas(t)
+	bodyA, rectA := canvasNodeRect(t, a, tt, "a")
+	bodyB, rectB := canvasNodeRect(t, a, tt, "b")
+	start := portPoint(rectA, "e")
+	sx, sy := bodyA.X+start.X, bodyA.Y+start.Y
+	tx, ty := bodyB.X+rectB.X+rectB.W/2, bodyB.Y+rectB.Y+rectB.H/2
+	tt.Move(sx, sy)
+	tt.Press(sx, sy)
+	tt.Move(tx, ty)
+	tt.Release(tx, ty)
+	q.pump(t, tt, "edge save", func() bool { return len(fs.callsTo("canvas.apply")) == 1 && !a.cv.canvasPending })
+	if len(a.cv.canvases["cv_1"].Edges) != 2 {
+		t.Fatalf("edges %d", len(a.cv.canvases["cv_1"].Edges))
+	}
+	if err := tt.Click(a.tr("canvas.routeCurve")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "route save", func() bool { return len(fs.callsTo("canvas.apply")) == 2 && !a.cv.canvasPending })
+	canvas := a.cv.canvases["cv_1"]
+	if canvas.Edges[1].Route != "curve" {
+		t.Fatalf("route %q", canvas.Edges[1].Route)
+	}
+	if err := tt.Click(a.tr("canvas.edgeLabel")); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Type("next step")
+	tt.Key(0, ui.KeyEnter)
+	q.pump(t, tt, "label save", func() bool { return len(fs.callsTo("canvas.apply")) == 3 && !a.cv.canvasPending })
+	if got := a.cv.canvases["cv_1"].Edges[1].Label; got != "next step" {
+		t.Fatalf("label %q", got)
+	}
+	if err := tt.Click(a.tr("canvas.dashed")); err != nil {
+		t.Fatal(err)
+	}
+	q.pump(t, tt, "dash save", func() bool { return len(fs.callsTo("canvas.apply")) == 4 && !a.cv.canvasPending })
+	if !a.cv.canvases["cv_1"].Edges[1].Dashed {
+		t.Fatal("edge not dashed")
+	}
+}
+
+func TestCanvasDeleteNodeRemovesConnectedEdges(t *testing.T) {
+	a, tt, fs, q := openEditableCanvas(t)
+	bx, by := canvasPoint(t, a, tt, "b")
+	tt.Move(bx, by)
+	tt.ClickAt(bx, by)
+	tt.Key(0, ui.KeyDelete)
+	q.pump(t, tt, "delete save", func() bool { return len(fs.callsTo("canvas.apply")) == 1 && !a.cv.canvasPending })
+	canvas := a.cv.canvases["cv_1"]
+	if len(canvas.Nodes) != 1 || len(canvas.Edges) != 0 {
+		t.Fatalf("delete: nodes %d edges %d", len(canvas.Nodes), len(canvas.Edges))
+	}
+}
+
+func containerDoc() map[string]any {
+	return map[string]any{
+		"id": "cv_1", "title": "Containers", "revision": 1, "template_id": "blank_canvas", "updated_at": "2026-11-22T00:00:00Z",
+		"nodes": []any{
+			map[string]any{"id": "box", "kind": "container", "x": 0.0, "y": 0.0, "w": 400.0, "h": 300.0, "text": "Box", "parent": "", "pinned": false, "fontSize": 14.0, "style": map[string]any{"fill": "default", "border": "default", "text": "default"}},
+			map[string]any{"id": "inside", "kind": "rect", "x": 50.0, "y": 50.0, "w": 100.0, "h": 50.0, "text": "Inside", "parent": "box", "pinned": false, "fontSize": 14.0, "style": map[string]any{"fill": "default", "border": "default", "text": "default"}},
+			map[string]any{"id": "out", "kind": "rect", "x": 500.0, "y": 0.0, "w": 100.0, "h": 50.0, "text": "Out", "parent": "", "pinned": false, "fontSize": 14.0, "style": map[string]any{"fill": "default", "border": "default", "text": "default"}},
+		},
+		"edges": []any{},
+	}
+}
+
+func TestCanvasContainerMovesChildrenAndReparents(t *testing.T) {
+	a, tt, fs, q := openEditableCanvasWith(t, containerDoc())
+	before := map[string]conversation.CanvasNode{}
+	for _, node := range a.cv.canvases["cv_1"].Nodes {
+		before[node.ID] = node
+	}
+	bx, by := canvasPoint(t, a, tt, "box")
+	tt.Move(bx+120, by+60) // 容器空白处，避免按到子节点
+	tt.Press(bx+120, by+60)
+	tt.Move(bx+200, by+100)
+	tt.Release(bx+200, by+100)
+	q.pump(t, tt, "container move", func() bool { return len(fs.callsTo("canvas.apply")) == 1 && !a.cv.canvasPending })
+	canvas := a.cv.canvases["cv_1"]
+	var box, inside conversation.CanvasNode
+	for _, node := range canvas.Nodes {
+		if node.ID == "box" {
+			box = node
+		}
+		if node.ID == "inside" {
+			inside = node
+		}
+	}
+	if box.X == before["box"].X || box.Y == before["box"].Y {
+		t.Fatalf("container did not move: %+v", box)
+	}
+	if inside.X != before["inside"].X+(box.X-before["box"].X) || inside.Y != before["inside"].Y+(box.Y-before["box"].Y) || inside.Parent != "box" {
+		t.Fatalf("child did not follow: %+v", inside)
+	}
+
+	tt.Frame()
+	ix, iy := canvasPoint(t, a, tt, "inside")
+	tt.Move(ix, iy)
+	tt.Press(ix, iy)
+	tt.Move(ix+700, iy)
+	tt.Release(ix+700, iy)
+	q.pump(t, tt, "reparent save", func() bool { return len(fs.callsTo("canvas.apply")) == 2 && !a.cv.canvasPending })
+	for _, node := range a.cv.canvases["cv_1"].Nodes {
+		if node.ID == "inside" && node.Parent != "" {
+			t.Fatalf("child still parented: %+v", node)
+		}
+	}
+}
+
+func TestCanvasDeleteContainerCascadesChildren(t *testing.T) {
+	doc := containerDoc()
+	doc["edges"] = []any{
+		map[string]any{"id": "e1", "from": "inside", "to": "out", "route": "straight", "arrow": "end", "dashed": false, "label": "", "style": map[string]any{"fill": "default", "border": "default", "text": "default"}},
+	}
+	a, tt, fs, q := openEditableCanvasWith(t, doc)
+	bx, by := canvasPoint(t, a, tt, "box")
+	tt.Move(bx+150, by+100)
+	tt.ClickAt(bx+150, by+100)
+	tt.Key(0, ui.KeyDelete)
+	q.pump(t, tt, "container delete", func() bool { return len(fs.callsTo("canvas.apply")) == 1 && !a.cv.canvasPending })
+	canvas := a.cv.canvases["cv_1"]
+	if len(canvas.Nodes) != 1 || canvas.Nodes[0].ID != "out" || len(canvas.Edges) != 0 {
+		t.Fatalf("cascade delete: nodes %+v edges %+v", canvas.Nodes, canvas.Edges)
+	}
+}
+
+func TestCanvasDragNodeIntoContainerSetsParent(t *testing.T) {
+	a, tt, fs, q := openEditableCanvasWith(t, containerDoc())
+	ox, oy := canvasPoint(t, a, tt, "out")
+	bx, by := canvasPoint(t, a, tt, "box")
+	tt.Move(ox, oy)
+	tt.Press(ox, oy)
+	tt.Move(bx, by)
+	tt.Release(bx, by)
+	q.pump(t, tt, "reparent in", func() bool { return len(fs.callsTo("canvas.apply")) == 1 && !a.cv.canvasPending })
+	for _, node := range a.cv.canvases["cv_1"].Nodes {
+		if node.ID == "out" && node.Parent != "box" {
+			t.Fatalf("node not parented: %+v", node)
+		}
 	}
 }

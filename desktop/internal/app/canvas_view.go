@@ -66,6 +66,7 @@ func (a *app) openCanvas(ref conversation.CanvasRef) {
 	a.cv.canvasID = ref.ID
 	a.cv.canvasOpen = true
 	a.cv.canvasSel, a.cv.canvasEditing, a.cv.canvasDraft = nil, "", ""
+	a.cv.canvasEdgeSel, a.cv.canvasEdgeEditing, a.cv.canvasEdgeDraft, a.cv.canvasConnect = "", false, "", nil
 	a.cv.canvasDrag, a.cv.canvasMarquee, a.cv.canvasErr = nil, nil, ""
 }
 
@@ -139,7 +140,7 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 			}
 			a.canvasStyleBar(c, t)
 			body := ui.Column(c).Height(height).Clip().Background(t.Background).BorderWidth(1).BorderColor(t.Border).Label(a.tr("canvas.surface")).Focusable().FocusRing(false)
-			if a.cv.canvasEditing == "" {
+			if a.cv.canvasEditing == "" && !a.cv.canvasEdgeEditing {
 				body.Focus()
 			}
 			switch {
@@ -160,15 +161,24 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 						geom = a.cv.canvasGeom
 					}
 					a.cv.canvasGeom = geom
-					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel)
+					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel, a.cv.canvasEdgeSel)
 					if a.cv.canvasMarquee != nil {
 						p.Fill(*a.cv.canvasMarquee, t.Accent.Alpha(0.08), 0)
 						p.Stroke(*a.cv.canvasMarquee, t.Accent, 0, 1)
+					}
+					if a.cv.canvasConnect != nil {
+						if rect, ok := geom.nodeRects[a.cv.canvasConnect.from]; ok {
+							start := portPoint(rect, a.cv.canvasConnect.port)
+							p.Line(start.X, start.Y, a.cv.canvasConnect.x, a.cv.canvasConnect.y, 1.5, t.Accent)
+						}
 					}
 				})
 				body.HandleInput(a.canvasInput)
 				if a.cv.canvasEditing != "" {
 					a.canvasTextOverlay(c, t)
+				}
+				if a.cv.canvasEdgeEditing {
+					a.canvasEdgeTextOverlay(c, t)
 				}
 			}
 		})
@@ -177,11 +187,11 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 
 // drawCanvas 把文档按内容边界等比缩放后画进 r（缩略图用）。
 func drawCanvas(p *ui.Painter, r ui.Rect, canvas conversation.Canvas, t *ui.Theme, padding float32) {
-	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil)
+	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil, "")
 }
 
 // drawCanvasScene 用给定的几何画连线与节点；选中框与手柄单独画在最上层。
-func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool) {
+func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool, selectedEdge string) {
 	if !g.ok {
 		return
 	}
@@ -189,29 +199,9 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 	for _, node := range canvas.Nodes {
 		byID[node.ID] = node
 	}
-	center := func(node conversation.CanvasNode) (float32, float32) {
-		rect := g.nodeRects[node.ID]
-		return rect.X + rect.W/2, rect.Y + rect.H/2
-	}
 	// 先画连线，节点覆盖在端点上。
 	for _, edge := range canvas.Edges {
-		from, okFrom := byID[edge.From]
-		to, okTo := byID[edge.To]
-		if !okFrom || !okTo {
-			continue
-		}
-		x0, y0 := center(from)
-		x1, y1 := center(to)
-		width := float32(1.2)
-		color := t.TextMuted
-		if edge.Style.Border != "" && edge.Style.Border != "default" {
-			color = roleColor(edge.Style.Border, t)
-			width = 1.6
-		}
-		p.Line(x0, y0, x1, y1, width, color)
-		if edge.Label != "" && g.scale > 0.45 {
-			p.Text((x0+x1)/2, (y0+y1)/2-4, edge.Label, clampF(11*g.scale, 8, 13), t.TextMuted)
-		}
+		drawCanvasEdge(p, edge, g, t, edge.ID == selectedEdge)
 	}
 	for _, node := range canvas.Nodes {
 		rect, ok := g.nodeRects[node.ID]
@@ -238,6 +228,15 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 		}
 		if node.Text != "" && g.scale > 0.35 {
 			drawCanvasNodeText(p, rect, node, g.scale, t)
+		}
+	}
+	// 连接点画在节点与选中框上层，方便从任意节点起笔。
+	for _, node := range canvas.Nodes {
+		if rect, ok := g.nodeRects[node.ID]; ok && (selected[node.ID] || len(selected) == 0) {
+			for _, port := range portRects(rect) {
+				p.Fill(port, t.Background, port.W/2)
+				p.Stroke(port, t.Accent, port.W/2, 1)
+			}
 		}
 	}
 	if len(selected) == 1 {
