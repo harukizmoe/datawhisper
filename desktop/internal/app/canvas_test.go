@@ -3,6 +3,7 @@ package app
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"datawhisper/desktop/internal/conversation"
 	"github.com/egoist/mygo/ui"
@@ -591,5 +592,39 @@ func TestCanvasDeleteLastShowsEmptyState(t *testing.T) {
 	}
 	if !tt.HasText(a.tr("canvas.new")) {
 		t.Fatal("new canvas button missing")
+	}
+}
+
+func TestCanvasAgentEditHighlightsChangesForTwoSeconds(t *testing.T) {
+	q := newQueue()
+	a := newTestApp(t, q)
+	ref := conversation.CanvasRef{ID: "cv_1", Title: "Flow", Revision: 2, ChangedNodes: []string{"stars"}}
+	a.chat = conversation.State{
+		Conversation: 1,
+		Messages: []conversation.Message{{
+			Key: "e1", Role: "tool", Done: true,
+			Tool: &conversation.ToolCall{CallID: "c1", Name: "canvas_edit", Status: "ok", Canvas: &ref},
+		}},
+	}
+	a.cv.canvasCalls = 0
+	a.cv.canvases = map[string]conversation.Canvas{"cv_1": {
+		ID: "cv_1", Title: "Flow", Revision: 2,
+		Nodes: []conversation.CanvasNode{{ID: "stars", Kind: "rect", X: 10, Y: 10, W: 120, H: 60, Text: "Stars", FontSize: 14}},
+	}}
+	a.cv.canvasOrder = []string{"cv_1"}
+	a.cv.canvasID, a.cv.canvasOpen = "cv_1", true
+	a.syncCanvases()
+	if !a.cv.canvasHighlight["stars"] || !a.cv.canvasHighlightPending {
+		t.Fatalf("highlight not queued: %+v pending=%v", a.cv.canvasHighlight, a.cv.canvasHighlightPending)
+	}
+	tt := ui.NewTester(a.view, 1200, 900)
+	tt.Frame()
+	if a.cv.canvasHighlightPending || a.cv.canvasHighlightUntil.IsZero() {
+		t.Fatal("highlight was not armed by the UI clock")
+	}
+	tt.Advance(2100 * time.Millisecond)
+	tt.Frame()
+	if a.cv.canvasHighlight != nil || !a.cv.canvasHighlightUntil.IsZero() {
+		t.Fatal("highlight did not expire")
 	}
 }

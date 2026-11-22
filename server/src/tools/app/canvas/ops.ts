@@ -21,7 +21,8 @@ export type CanvasOp =
   | { op: "delete_node"; id?: unknown }
   | { op: "add_edge"; edge?: unknown }
   | { op: "update_edge"; id?: unknown; patch?: unknown }
-  | { op: "delete_edge"; id?: unknown };
+  | { op: "delete_edge"; id?: unknown }
+  | { op: "relayout"; ids?: unknown };
 
 export class CanvasOpError extends Error {
   constructor(readonly index: number, message: string) {
@@ -70,6 +71,52 @@ function edgeById(canvas: CanvasRecord, id: string, index: number): CanvasEdge {
   const edge = canvas.edges.find((item) => item.id === id);
   if (edge === undefined) throw new CanvasOpError(index, `edge not found: ${id}`);
   return edge;
+}
+
+// relayoutNodes 是确定性的快速分层布局：有向边做最长路径分层，孤立节点按网格排。
+function relayoutNodes(canvas: CanvasRecord, ids?: readonly string[]): string[] {
+  const chosen = new Set(ids ?? canvas.nodes.map((node) => node.id));
+  const nodes = canvas.nodes.filter((node) => chosen.has(node.id));
+  if (nodes.length === 0) return [];
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const incoming = new Map<string, string[]>();
+  for (const node of nodes) incoming.set(node.id, []);
+  for (const edge of canvas.edges) {
+    if (byId.has(edge.from) && byId.has(edge.to) && edge.from !== edge.to) incoming.get(edge.to)!.push(edge.from);
+  }
+  const layer = new Map<string, number>();
+  const visiting = new Set<string>();
+  const depth = (id: string): number => {
+    if (layer.has(id)) return layer.get(id)!;
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const parents = incoming.get(id) ?? [];
+    const value = parents.length === 0 ? 0 : Math.max(...parents.map((parent) => depth(parent) + 1));
+    visiting.delete(id);
+    layer.set(id, value);
+    return value;
+  };
+  for (const node of nodes) depth(node.id);
+  const columns = new Map<number, CanvasNode[]>();
+  for (const node of nodes) {
+    const key = layer.get(node.id) ?? 0;
+    if (!columns.has(key)) columns.set(key, []);
+    columns.get(key)!.push(node);
+  }
+  const changed: string[] = [];
+  for (const [column, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
+    list.sort((a, b) => (a.pinned === b.pinned ? a.y - b.y || a.x - b.x || a.id.localeCompare(b.id) : a.pinned ? -1 : 1));
+    list.forEach((node, row) => {
+      if (node.pinned) return;
+      const x = 40 + column * 220;
+      const y = 40 + row * 120;
+      if (node.x !== x || node.y !== y) {
+        node.x, node.y = x, y;
+        changed.push(node.id);
+      }
+    });
+  }
+  return changed;
 }
 
 function addUnique(list: string[], id: string): void {
@@ -160,6 +207,11 @@ export function applyCanvasOps(canvas: CanvasRecord, ops: readonly unknown[], no
           edgeById(draft, id, index);
           draft.edges = draft.edges.filter((edge) => edge.id !== id);
           addUnique(result.deletedEdgeIds, id);
+          break;
+        }
+        case "relayout": {
+          const ids = Array.isArray(op.ids) ? op.ids.filter((id): id is string => typeof id === "string") : undefined;
+          for (const id of relayoutNodes(draft, ids)) addUnique(result.changedNodeIds, id);
           break;
         }
         default:

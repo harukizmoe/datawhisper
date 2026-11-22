@@ -2,6 +2,7 @@
 
 Use `canvas_create` to draw business frameworks and diagrams in the conversation canvas.
 Use `canvas_get` to read a canvas document before referring to its exact nodes or edges.
+Use `canvas_edit` with the revision from `canvas_get` to change an existing canvas atomically.
 
 ### Templates (preferred for known frameworks)
 
@@ -29,3 +30,11 @@ Edges have `from`, `to`, optional `id`, `route` (`straight`, `orthogonal`, `curv
 
 Omit coordinates when you do not care about exact placement; the server places nodes on a
 grid. Prefer a small number of nodes with clear labels over a dense diagram.
+
+### Editing an existing canvas
+
+Call `canvas_get` first and pass its `revision` as `base_revision`. Send one batch of
+`add_node`, `update_node`, `delete_node`, `add_edge`, `update_edge`, `delete_edge`, or
+`relayout` operations; the whole batch applies atomically. If the revision is stale the tool
+returns a conflict with the current revision: call `canvas_get` again, reapply the changes,
+and retry. Do not resend the whole diagram when only a few nodes change.

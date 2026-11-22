@@ -83,6 +83,10 @@ type chatView struct {
 	canvasDlgTemplate string
 	canvasDlgErr      string
 	canvasDlgBusy     bool
+	// agent 修改后的短暂高亮；用 UI 时钟计算，测试可推进时间。
+	canvasHighlight        map[string]bool
+	canvasHighlightPending bool
+	canvasHighlightUntil   time.Time
 
 	// 斜杠命令目录（command.list）。
 	commands []service.Command
@@ -182,6 +186,7 @@ func (v *chatView) resetConversation() {
 	v.canvasUndo, v.canvasRedo = nil, nil
 	v.canvasOrder, v.canvasClipboard = nil, nil
 	v.canvasDlgOpen, v.canvasDlgMode, v.canvasDlgTitle, v.canvasDlgTemplate, v.canvasDlgErr, v.canvasDlgBusy = false, "", "", "", "", false
+	v.canvasHighlight, v.canvasHighlightPending, v.canvasHighlightUntil = nil, false, time.Time{}
 	v.tasks, v.tasksOpen, v.taskCalls = nil, false, 0
 	v.composerSeen, v.wantFocus, v.blurSince, v.menuOpen = false, false, time.Time{}, false
 	v.ttftStart, v.ttft, v.ttftSeen = time.Time{}, 0, nil

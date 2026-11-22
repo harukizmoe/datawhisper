@@ -3,7 +3,7 @@ name: value-proposition
 description: Ad-Lib 价值主张速写，用一句填空句式把价值主张拆成六个可验证的组成部分（value prop 价值主张）
 icon: 💡
 tags: [mode-business, strategy]
-allowedTools: [canvas_create, canvas_get]
+allowedTools: [canvas_create, canvas_get, canvas_edit]
 ---
 # Ad-Lib 价值主张速写
 
@@ -60,7 +60,7 @@ allowedTools: [canvas_create, canvas_get]
 
 如果内容需要更新：
 1. `canvas_get` — 取回当前文档与 revision
-2. 当前版本不提供局部编辑；按同一模板重新调用 `canvas_create` 生成新画布
+2. `canvas_edit` — 以该 revision 为 `base_revision`，批量提交 `update_node`/`add_node` 等操作；冲突时重新读取再重试
 
 ## Ad-Lib 句式
 

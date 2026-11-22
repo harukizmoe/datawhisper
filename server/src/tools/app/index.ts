@@ -61,6 +61,7 @@ export const APP_TOOL_NAMES = [
   "plan_complete",
   "canvas_create",
   "canvas_get",
+  "canvas_edit",
   "memory_read",
   "list_feishu_bitable_tables",
   "create_feishu_bitable",

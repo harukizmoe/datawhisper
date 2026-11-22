@@ -26,6 +26,9 @@ describe("parseTextFallbackToolCalls", () => {
     expect(parseTextFallbackToolCalls('<canvas_create><parameter name="title">a</parameter><parameter name="title">b</parameter></canvas_create>')).toEqual([
       { name: "canvas_create", args: { title: "b" } },
     ]);
+    expect(parseTextFallbackToolCalls('<canvas_edit><parameter name="base_revision">2</parameter><parameter name="ops">[]</parameter></canvas_edit>')).toEqual([
+      { name: "canvas_edit", args: { base_revision: "2", ops: "[]" } },
+    ]);
   });
 });
 

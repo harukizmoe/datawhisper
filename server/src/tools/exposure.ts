@@ -82,7 +82,7 @@ export const FEISHU_TOOLS: ReadonlySet<string> = new Set([
   "update_feishu_bitable_record",
 ]);
 
-const CANVAS_TOOLS: ReadonlySet<string> = new Set(["canvas_create", "canvas_get"]);
+const CANVAS_TOOLS: ReadonlySet<string> = new Set(["canvas_create", "canvas_get", "canvas_edit"]);
 
 export function looksLikeWorkspaceFileReadRequest(query: string): boolean {
   const text = String(query ?? "");
@@ -144,7 +144,10 @@ export function discoverToolNamesForQuery(query: string): Set<string> {
     for (const name of CANVAS_TOOLS) discovered.delete(name);
   } else if ([...CANVAS_TOOLS].some((name) => discovered.has(name))) {
     for (const name of CANVAS_TOOLS) discovered.delete(name);
-    if (/(查看|读取|获取|view|get|read)/iu.test(raw) && !/(修改|编辑|调整|edit|update)/iu.test(raw)) {
+    if (/(修改|编辑|调整|edit|update)/iu.test(raw)) {
+      discovered.add("canvas_get");
+      discovered.add("canvas_edit");
+    } else if (/(查看|读取|获取|view|get|read)/iu.test(raw)) {
       discovered.add("canvas_get");
     } else {
       discovered.add("canvas_create");
@@ -355,6 +358,7 @@ const ALWAYS_AVAILABLE: ReadonlySet<string> = new Set([
   "plan_complete",
   "canvas_create",
   "canvas_get",
+  "canvas_edit",
 ]);
 
 const INSPECT_TOOLS: ReadonlySet<string> = new Set([

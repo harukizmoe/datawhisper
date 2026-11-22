@@ -18,11 +18,30 @@ import (
 func finishedCanvasCalls(messages []conversation.Message) int {
 	n := 0
 	for _, m := range messages {
-		if m.Tool != nil && m.Done && (m.Tool.Name == "canvas_create" || m.Tool.Name == "canvas_get") {
+		if m.Tool != nil && m.Done && (m.Tool.Name == "canvas_create" || m.Tool.Name == "canvas_get" || m.Tool.Name == "canvas_edit") {
 			n++
 		}
 	}
 	return n
+}
+
+// latestCanvasChange 取最近一次 canvas_edit 返回的变更 id，供弹窗短暂高亮。
+func latestCanvasChange(messages []conversation.Message) map[string]bool {
+	for i := len(messages) - 1; i >= 0; i-- {
+		tool := messages[i].Tool
+		if tool == nil || !messages[i].Done || tool.Name != "canvas_edit" || tool.Canvas == nil {
+			continue
+		}
+		out := map[string]bool{}
+		for _, id := range tool.Canvas.ChangedNodes {
+			out[id] = true
+		}
+		for _, id := range tool.Canvas.ChangedEdges {
+			out[id] = true
+		}
+		return out
+	}
+	return nil
 }
 
 // syncCanvases 在聊天状态更新后检查画布是否该重新读取。切换会话时 canvasCalls 复位成 -1，
@@ -33,6 +52,13 @@ func (a *app) syncCanvases() {
 		return
 	}
 	if n := finishedCanvasCalls(a.chat.Messages); n != a.cv.canvasCalls {
+		// 只有会话里新增的画布工具调用才触发高亮；首次加载历史不闪。
+		if a.cv.canvasCalls >= 0 && n > a.cv.canvasCalls {
+			if changed := latestCanvasChange(a.chat.Messages); len(changed) > 0 {
+				a.cv.canvasHighlight = changed
+				a.cv.canvasHighlightPending = true
+			}
+		}
 		a.cv.canvasCalls = n
 		a.loadCanvases()
 	}
@@ -79,6 +105,7 @@ func (a *app) openCanvas(ref conversation.CanvasRef) {
 	a.cv.canvasSel, a.cv.canvasEditing, a.cv.canvasDraft = nil, "", ""
 	a.cv.canvasEdgeSel, a.cv.canvasEdgeEditing, a.cv.canvasEdgeDraft, a.cv.canvasConnect = "", false, "", nil
 	a.cv.canvasDrag, a.cv.canvasMarquee, a.cv.canvasErr = nil, nil, ""
+	a.cv.canvasHighlight, a.cv.canvasHighlightPending, a.cv.canvasHighlightUntil = nil, false, time.Time{}
 }
 
 // canvasCard 是对话工具结果下方的画布卡片：标题、缩略图与打开入口。
@@ -180,13 +207,26 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 					ui.Text(c, a.tr("canvas.empty")).TextColor(t.TextMuted)
 				})
 			default:
+				highlight := map[string]bool(nil)
+				if a.cv.canvasHighlightPending {
+					a.cv.canvasHighlightUntil = c.Now().Add(2 * time.Second)
+					a.cv.canvasHighlightPending = false
+				}
+				if !a.cv.canvasHighlightUntil.IsZero() {
+					if left := a.cv.canvasHighlightUntil.Sub(c.Now()); left > 0 {
+						highlight = a.cv.canvasHighlight
+						c.After(left)
+					} else {
+						a.cv.canvasHighlight, a.cv.canvasHighlightUntil = nil, time.Time{}
+					}
+				}
 				body.Draw(func(p *ui.Painter, r ui.Rect) {
 					geom := canvasGeometry(r, canvas, 24)
 					if a.cv.canvasDrag != nil && a.cv.canvasGeom.ok {
 						geom = a.cv.canvasGeom
 					}
 					a.cv.canvasGeom = geom
-					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel, a.cv.canvasEdgeSel)
+					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel, a.cv.canvasEdgeSel, highlight)
 					if a.cv.canvasMarquee != nil {
 						p.Fill(*a.cv.canvasMarquee, t.Accent.Alpha(0.08), 0)
 						p.Stroke(*a.cv.canvasMarquee, t.Accent, 0, 1)
@@ -212,11 +252,11 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 
 // drawCanvas 把文档按内容边界等比缩放后画进 r（缩略图用）。
 func drawCanvas(p *ui.Painter, r ui.Rect, canvas conversation.Canvas, t *ui.Theme, padding float32) {
-	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil, "")
+	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil, "", nil)
 }
 
 // drawCanvasScene 用给定的几何画连线与节点；选中框与手柄单独画在最上层。
-func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool, selectedEdge string) {
+func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool, selectedEdge string, highlight map[string]bool) {
 	if !g.ok {
 		return
 	}
@@ -226,7 +266,7 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 	}
 	// 先画连线，节点覆盖在端点上。
 	for _, edge := range canvas.Edges {
-		drawCanvasEdge(p, edge, g, t, edge.ID == selectedEdge)
+		drawCanvasEdge(p, edge, g, t, edge.ID == selectedEdge || highlight[edge.ID])
 	}
 	for _, node := range canvas.Nodes {
 		rect, ok := g.nodeRects[node.ID]
@@ -250,6 +290,9 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 			}
 			p.Fill(rect, fill, radius)
 			p.Stroke(rect, border, radius, 1)
+		}
+		if highlight[node.ID] {
+			p.Stroke(rect, t.Accent, radiusCard*g.scale, 3)
 		}
 		if node.Text != "" && g.scale > 0.35 {
 			drawCanvasNodeText(p, rect, node, g.scale, t)

@@ -166,6 +166,9 @@ type Canvas struct {
 type CanvasRef struct {
 	ID, Title string
 	Revision  int
+	// ChangedNodes/ChangedEdges 是 canvas_edit 返回的变更 id；界面用来短暂高亮。
+	ChangedNodes []string
+	ChangedEdges []string
 }
 
 // State 是聊天视图会从 replica 读取的内容：不可变，可以安全地交给 UI 线程。
@@ -404,6 +407,17 @@ func askRequestOf(node any) *AskRequest {
 }
 
 // canvasRefOf 读出画布工具结果里的摘要。
+func stringsOf(value any) []string {
+	raw, _ := value.([]any)
+	out := make([]string, 0, len(raw))
+	for _, item := range raw {
+		if text, ok := item.(string); ok {
+			out = append(out, text)
+		}
+	}
+	return out
+}
+
 func canvasRefOf(details any) *CanvasRef {
 	m, ok := details.(map[string]any)
 	if !ok {
@@ -415,7 +429,11 @@ func canvasRefOf(details any) *CanvasRef {
 	}
 	title, _ := m["title"].(string)
 	revision := int(numberOf(m["revision"]))
-	return &CanvasRef{ID: id, Title: title, Revision: revision}
+	return &CanvasRef{
+		ID: id, Title: title, Revision: revision,
+		ChangedNodes: stringsOf(m["changed_node_ids"]),
+		ChangedEdges: stringsOf(m["changed_edge_ids"]),
+	}
 }
 
 // chartsOf 从工具结果的 details 里读出图表记录。每张图有 id、标题、类型，以及落盘后的

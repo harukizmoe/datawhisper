@@ -114,7 +114,8 @@
       "workflow_status",
       "canvas_create",
       "canvas_get",
-      "memory_read"
+      "memory_read",
+      "canvas_edit"
     ],
     "all+mcp": [
       "workspace_status",
@@ -192,7 +193,8 @@
       "workflow_status",
       "canvas_create",
       "canvas_get",
-      "memory_read"
+      "memory_read",
+      "canvas_edit"
     ],
     "mcp-only": [
       "mcp__filesystem__read_file",
@@ -918,7 +920,8 @@
       "maxTools": null,
       "expected": {
         "discovered": [
-          "canvas_create"
+          "canvas_edit",
+          "canvas_get"
         ],
         "filtered": [
           "workspace_status",
@@ -927,7 +930,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "stage": "general",
         "staged": [
@@ -937,7 +941,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "scoped": [
           "workspace_status",
@@ -945,7 +950,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "readToolResultEnum": null,
         "limited": [
@@ -954,7 +960,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ]
       }
     },
@@ -8167,7 +8174,8 @@
       "maxTools": null,
       "expected": {
         "discovered": [
-          "canvas_create"
+          "canvas_edit",
+          "canvas_get"
         ],
         "filtered": [
           "workspace_status",
@@ -8176,7 +8184,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "stage": "general",
         "staged": [
@@ -8186,7 +8195,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "scoped": [
           "workspace_status",
@@ -8194,7 +8204,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ],
         "readToolResultEnum": null,
         "limited": [
@@ -8203,7 +8214,8 @@
           "query_knowledge",
           "ask_user",
           "load_analysis_skill",
-          "canvas_create"
+          "canvas_get",
+          "canvas_edit"
         ]
       }
     },
@@ -15893,7 +15905,8 @@
           "ask_user",
           "load_analysis_skill",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "stage": "inspect",
         "staged": [
@@ -15907,7 +15920,8 @@
           "ask_user",
           "load_analysis_skill",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "scoped": [
           "workspace_status",
@@ -15919,7 +15933,8 @@
           "ask_user",
           "load_analysis_skill",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "readToolResultEnum": null,
         "limited": [
@@ -15932,7 +15947,8 @@
           "ask_user",
           "load_analysis_skill",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ]
       }
     },
@@ -15985,7 +16001,8 @@
           "agent_delegate",
           "team_delegate",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "stage": "inspect",
         "staged": [
@@ -16002,7 +16019,8 @@
           "agent_delegate",
           "team_delegate",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "scoped": [
           "workspace_status",
@@ -16017,7 +16035,8 @@
           "agent_delegate",
           "team_delegate",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ],
         "readToolResultEnum": null,
         "limited": [
@@ -16033,7 +16052,8 @@
           "agent_delegate",
           "team_delegate",
           "canvas_create",
-          "canvas_get"
+          "canvas_get",
+          "canvas_edit"
         ]
       }
     },
@@ -24018,7 +24038,8 @@
     {
       "message": "修改画布，把增长模块挪到左上角",
       "names": [
-        "canvas_create"
+        "canvas_edit",
+        "canvas_get"
       ]
     },
     {
@@ -24681,7 +24702,8 @@
     {
       "message": "edit the canvas diagram",
       "names": [
-        "canvas_create"
+        "canvas_edit",
+        "canvas_get"
       ]
     },
     {
