@@ -98,6 +98,25 @@ func canvasGeometry(r ui.Rect, canvas conversation.Canvas, padding float32) canv
 	return g
 }
 
+// withNodes 保留拖动开始时冻结的缩放与原点，只按节点当前坐标重算矩形；
+// 这样拖动过程里被拖节点和与其相连的线都会跟着指针走。
+func (g canvasGeom) withNodes(canvas conversation.Canvas) canvasGeom {
+	if !g.ok {
+		return g
+	}
+	rects := make(map[string]ui.Rect, len(canvas.Nodes))
+	for _, node := range canvas.Nodes {
+		rects[node.ID] = ui.Rect{
+			X: g.originX + float32((node.X-g.minX)*float64(g.scale)),
+			Y: g.originY + float32((node.Y-g.minY)*float64(g.scale)),
+			W: float32(node.W) * g.scale,
+			H: float32(node.H) * g.scale,
+		}
+	}
+	g.nodeRects = rects
+	return g
+}
+
 func (g canvasGeom) at(x, y float32) (float64, float64) {
 	return g.minX + float64((x-g.originX)/g.scale), g.minY + float64((y-g.originY)/g.scale)
 }

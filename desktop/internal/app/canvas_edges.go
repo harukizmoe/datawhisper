@@ -144,13 +144,18 @@ func drawCanvasEdge(p *ui.Painter, edge conversation.CanvasEdge, g canvasGeom, t
 }
 
 func drawArrow(p *ui.Painter, from, to ui.Point, color ui.Color) {
+	var path ui.Path
+	appendArrow(&path, from, to)
+	p.FillPath(&path, color)
+}
+
+// appendArrow 把箭头三角形追加进 path；拖动时同色箭头共用一个 fill。
+func appendArrow(path *ui.Path, from, to ui.Point) {
 	angle := math.Atan2(float64(to.Y-from.Y), float64(to.X-from.X))
 	const size = 9.0
 	left := ui.Point{X: to.X - float32(size*math.Cos(angle-0.4)), Y: to.Y - float32(size*math.Sin(angle-0.4))}
 	right := ui.Point{X: to.X - float32(size*math.Cos(angle+0.4)), Y: to.Y - float32(size*math.Sin(angle+0.4))}
-	var path ui.Path
 	path.MoveTo(to.X, to.Y).LineTo(left.X, left.Y).LineTo(right.X, right.Y).Close()
-	p.FillPath(&path, color)
 }
 
 func edgeAt(canvas conversation.Canvas, g canvasGeom, x, y float32) (conversation.CanvasEdge, bool) {
