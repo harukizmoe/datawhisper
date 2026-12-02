@@ -3,7 +3,7 @@
 KnowledgeBase — SQLite-backed store for business knowledge.
 
 DB location is scope-dependent:
-  - mounted Workspace: <workspace>/.zhixi/knowledge/knowledge.db
+  - mounted Workspace: <workspace>/.datawhisper/knowledge/knowledge.db
   - desktop default user: <content_data_root>/uploads/knowledge/knowledge.db
   - named user: <content_data_root>/uploads/knowledge/users/<user-hash>/knowledge.db
 
@@ -27,7 +27,7 @@ import os
 import re
 from pathlib import Path
 from compute.i18n import say
-from compute.infrastructure.paths import content_data_path
+from compute.infrastructure.paths import content_data_path, migrate_workspace_dirs
 import jieba
 from Function.Knowledge.neural_embedder import (
     embed as _neural_embed,
@@ -62,7 +62,8 @@ def knowledge_scope_dir(
         root = Path(workspace_root).resolve() if workspace_root else None
         if root is None:
             raise ValueError("Knowledge Workspace is not available")
-        return root / ".zhixi" / "knowledge"
+        migrate_workspace_dirs(root)
+        return root / ".datawhisper" / "knowledge"
 
     owner = normalize_user_id(user_id)
     # Preserve the existing desktop user's database and uploaded files.
@@ -80,10 +81,10 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
-MIN_STRUCTURED_SCORE = _env_float("BAA_KB_MIN_STRUCTURED_SCORE", 0.015)
-MIN_CHUNK_SCORE = _env_float("BAA_KB_MIN_CHUNK_SCORE", 0.02)
-MIN_STRUCTURED_LEXICAL_SCORE = _env_float("BAA_KB_MIN_STRUCTURED_LEXICAL_SCORE", 0.12)
-MIN_STRUCTURED_VECTOR_SCORE = _env_float("BAA_KB_MIN_STRUCTURED_VECTOR_SCORE", 0.55)
+MIN_STRUCTURED_SCORE = _env_float("DATAWHISPER_KB_MIN_STRUCTURED_SCORE", 0.015)
+MIN_CHUNK_SCORE = _env_float("DATAWHISPER_KB_MIN_CHUNK_SCORE", 0.02)
+MIN_STRUCTURED_LEXICAL_SCORE = _env_float("DATAWHISPER_KB_MIN_STRUCTURED_LEXICAL_SCORE", 0.12)
+MIN_STRUCTURED_VECTOR_SCORE = _env_float("DATAWHISPER_KB_MIN_STRUCTURED_VECTOR_SCORE", 0.55)
 DEFAULT_CATEGORY_NAME = "默认业务"
 
 

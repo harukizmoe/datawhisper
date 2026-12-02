@@ -23,6 +23,7 @@ import type { CredentialStore } from "@earendil-works/pi-ai";
 import type { BitableRead } from "../feishu/bitable.ts";
 import { ComputeError, type SourceDescriptor } from "../compute/client.ts";
 import { APP_ERROR, INVALID_PARAMS, RpcError, appError, invalidParams } from "./errors.ts";
+import { metaPath } from "./workspace-meta.ts";
 import { checkParams, CONVERSATION_ID_RULE, SOURCE_ID_RULE, WORKSPACE_ID_RULE, workspaceIdParam, type ParamRules } from "./params.ts";
 import type { MethodParams, RpcMethod } from "./rpc.ts";
 import {
@@ -682,10 +683,10 @@ export function sourceMethods(deps: SourcesDeps, ports: IngestPortHolder = {}): 
 
   // ── 工作区 ────────────────────────────────────────────────────────────────
 
-  /** 共享来源的描述符：库文件固定在 `<目录>/.zhixi/workspace.duckdb`，所以随时可以重建。 */
+  /** 共享来源的描述符：库文件固定在 `<目录>/.datawhisper/workspace.duckdb`，所以随时可以重建。 */
   const workspaceDescriptor = (record: WorkspaceRecord): SourceDescriptor => ({
     kind: "workspace_persistent",
-    db_path: join(record.workdir, ".zhixi", "workspace.duckdb"),
+    db_path: metaPath(record.workdir, "workspace.duckdb"),
     name: record.name,
   });
 

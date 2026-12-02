@@ -1,6 +1,6 @@
 /**
- * 安全的分层项目指令加载：USER（`<userRoot>/ZHIXI.md`）、WORKSPACE
- * （`<workspaceRoot>/ZHIXI.md`）与 LOCAL（`<workspaceRoot>/ZHIXI.local.md`）指令文件，支持
+ * 安全的分层项目指令加载：USER（`<userRoot>/DATAWHISPER.md`）、WORKSPACE
+ * （`<workspaceRoot>/DATAWHISPER.md`）与 LOCAL（`<workspaceRoot>/DATAWHISPER.local.md`）指令文件，支持
  * `@include <file>` 展开（限制在根目录内、深度上限、环检测）、大小上限，以及按 mtime 缓存结果。
  *
  * 移植自 `agent/instructions.py`。单用户：没有 user/workspace id；`userRoot` 是应用数据目录，
@@ -12,9 +12,9 @@ import { PY_SPACE, isWithin, pyHead, pyLen, pySplitlines, pyStrip, readTextUtf8,
 
 export const MAX_INSTRUCTION_CHARS = 25_000;
 export const MAX_INCLUDE_DEPTH = 5;
-export const USER_INSTRUCTION_FILE = "ZHIXI.md";
-export const WORKSPACE_INSTRUCTION_FILE = "ZHIXI.md";
-export const LOCAL_INSTRUCTION_FILE = "ZHIXI.local.md";
+export const USER_INSTRUCTION_FILE = "DATAWHISPER.md";
+export const WORKSPACE_INSTRUCTION_FILE = "DATAWHISPER.md";
+export const LOCAL_INSTRUCTION_FILE = "DATAWHISPER.local.md";
 
 const INCLUDE_RE = new RegExp(`^[${PY_SPACE}]*@include[${PY_SPACE}]+<([^>]+)>[${PY_SPACE}]*$`);
 

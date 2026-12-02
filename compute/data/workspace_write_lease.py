@@ -12,9 +12,9 @@ from typing import Iterator
 from compute.i18n import say
 
 
-LEASE_SECONDS = max(10, int(os.environ.get("BAA_WORKSPACE_WRITE_LEASE_SECONDS", "120")))
-RETRY_SECONDS = max(0.1, float(os.environ.get("BAA_WORKSPACE_WRITE_LEASE_RETRY_SECONDS", "1")))
-SYNC_WAIT_SECONDS = max(0.0, float(os.environ.get("BAA_WORKSPACE_WRITE_SYNC_WAIT_SECONDS", "5")))
+LEASE_SECONDS = max(10, int(os.environ.get("DATAWHISPER_WORKSPACE_WRITE_LEASE_SECONDS", "120")))
+RETRY_SECONDS = max(0.1, float(os.environ.get("DATAWHISPER_WORKSPACE_WRITE_LEASE_RETRY_SECONDS", "1")))
+SYNC_WAIT_SECONDS = max(0.0, float(os.environ.get("DATAWHISPER_WORKSPACE_WRITE_SYNC_WAIT_SECONDS", "5")))
 
 
 class WorkspaceWriteLeaseUnavailable(RuntimeError):

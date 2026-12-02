@@ -1,4 +1,4 @@
-# 智析 Agent · 使用说明
+# DataWhisper Agent · 使用说明
 
 > 面向商业分析师的智能数据分析平台 — 上传 Excel / 连接数据库 / 调用 Google Sheets / 自定义 API，然后用自然语言提问，AI 自动写 SQL、跑分析、画图、生成报告。
 

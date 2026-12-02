@@ -1,20 +1,15 @@
 Copyright © 2026 harukizmoe
 
-本项目由 Zafer-Liu/Data-Analysis-Agent 派生而来：
-Copyright © 2026 Zafer-Liu
-https://github.com/Zafer-Liu/Data-Analysis-Agent
-
-除另有说明外，上游代码以及本项目对它的修改与新增部分，均按
+除另有说明外，本项目按
 《知识共享-署名-非商业性使用 4.0 国际许可协议》
 (Creative Commons Attribution-NonCommercial 4.0 International, CC BY-NC 4.0)
 授权。你可以在注明出处的前提下学习、研究、非商业性使用、修改和再分发本软件；
 任何商业用途（包括但不限于：把本软件或其衍生作品嵌入商业软件销售、作为收费
-服务或产品的一部分、在企业内部用于产生商业利益等）必须事先取得相关著作权人
-的书面授权。
+服务或产品的一部分、在企业内部用于产生商业利益等）必须事先取得著作权人的
+书面授权。
 
 出处：
 
-- 上游项目：https://github.com/Zafer-Liu/Data-Analysis-Agent
 - 本项目：https://github.com/harukizmoe/datawhisper
 
 完整协议文本：https://creativecommons.org/licenses/by-nc/4.0/
@@ -31,5 +26,4 @@ https://github.com/Zafer-Liu/Data-Analysis-Agent
 
 商用授权
 
-如需商业使用，请与相关著作权人联系，另行签署商业授权书。上游代码的商业授权
-还可能需要上游著作权人的同意；本项目不能替代该授权。
+如需商业使用，请与著作权人联系，另行签署商业授权书。

@@ -379,7 +379,7 @@ class DataToolsMixin:
                 conn = duckdb.connect(str(db_path))
                 try:
                     row = conn.execute(
-                        f"SELECT COUNT(*) FROM ({query}) AS _baa_query_count"
+                        f"SELECT COUNT(*) FROM ({query}) AS _dw_query_count"
                     ).fetchone()
                     return int(row[0]) if row else None
                 finally:

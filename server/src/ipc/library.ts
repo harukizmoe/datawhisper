@@ -41,8 +41,8 @@ export type LibraryDeps = {
   /** agent 服务的数据目录（`datawhisper.sqlite`、`library.sqlite` 都在这里）；省略时用 `loadConfig()`。 */
   dataDir?: string;
   /**
-   * compute worker 的 `BAA_DATA_DIR`；仪表盘、图表、记忆回收站与 hooks.json 用它定位。
-   * 省略时依次取 `BAA_DATA_DIR`、`dataDir`。
+   * compute worker 的 `DATAWHISPER_DATA_DIR`；仪表盘、图表、记忆回收站与 hooks.json 用它定位。
+   * 省略时依次取 `DATAWHISPER_DATA_DIR`、`dataDir`。
    */
   dataRoot?: string;
   libraryDbPath?: string;
@@ -159,7 +159,7 @@ function memoryParams(params: MethodParams): MemoryWriteParams {
 
 export function createLibrary(deps: LibraryDeps): Library {
   const dataDir = deps.dataDir ?? loadConfig().dataDir;
-  const dataRoot = deps.dataRoot ?? process.env.BAA_DATA_DIR ?? dataDir;
+  const dataRoot = deps.dataRoot ?? process.env.DATAWHISPER_DATA_DIR ?? dataDir;
   const store = new LibraryStore(deps.libraryDbPath ?? join(dataDir, "library.sqlite"));
   const sessions = new SessionLibrary({ harness: deps.harness, context: deps.context, conversations: deps.conversations, store });
   const knowledge = new KnowledgeLibrary({ compute: deps.compute });
@@ -170,11 +170,11 @@ export function createLibrary(deps: LibraryDeps): Library {
   const catalog = new CatalogLibrary({
     skillDirs: deps.skillDirs ?? {
       builtinDir: join(REPO_ROOT, "skills"),
-      userDir: process.env.BAA_SKILLS_DIR ?? join(homedir(), ".baa", "skills"),
+      userDir: process.env.DATAWHISPER_SKILLS_DIR ?? join(homedir(), ".baa", "skills"),
     },
     commandDirs: deps.commandDirs ?? {
       builtinDir: join(REPO_ROOT, "commands"),
-      userDir: process.env.BAA_COMMANDS_DIR ?? join(homedir(), ".baa", "commands"),
+      userDir: process.env.DATAWHISPER_COMMANDS_DIR ?? join(homedir(), ".baa", "commands"),
     },
   });
   const hooks = new HooksLibrary({ path: deps.hooksPath ?? join(dataRoot, "config", "hooks.json") });

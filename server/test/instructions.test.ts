@@ -88,8 +88,8 @@ describe("instruction sections", () => {
     temps.push(root);
     clearInstructionCache();
     expect(renderInstructionSection({ userRoot: root })).toBe("");
-    writeFileSync(join(root, "ZHIXI.md"), "hello\n");
-    utimesSync(join(root, "ZHIXI.md"), 4000, 4000);
+    writeFileSync(join(root, "DATAWHISPER.md"), "hello\n");
+    utimesSync(join(root, "DATAWHISPER.md"), 4000, 4000);
     expect(renderInstructionSection({ userRoot: root })).toBe("\n\n[PROJECT INSTRUCTIONS]\n[USER INSTRUCTIONS]\nhello\n[END PROJECT INSTRUCTIONS]");
     expect(renderInstructionSection({ userRoot: root, workspaceRoot: join(root, "missing-workspace") })).toBe(
       "\n\n[PROJECT INSTRUCTIONS]\n[USER INSTRUCTIONS]\nhello\n[END PROJECT INSTRUCTIONS]",

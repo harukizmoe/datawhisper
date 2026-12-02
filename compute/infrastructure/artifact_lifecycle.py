@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from compute.i18n import say
-from compute.infrastructure.paths import content_data_path
+from compute.infrastructure.paths import content_data_path, migrate_workspace_dirs
 
 log = logging.getLogger(__name__)
 _LOCK = threading.RLock()
@@ -1126,7 +1126,8 @@ def workspace_storage_preview(records: list[dict[str, Any]]) -> dict[str, Any]:
         root_path = str(record.get("root_path") or "")
         if not workspace_id or not root_path:
             continue
-        db_path = Path(root_path) / ".zhixi" / "workspace.duckdb"
+        migrate_workspace_dirs(root_path)
+        db_path = Path(root_path) / ".datawhisper" / "workspace.duckdb"
         exists = db_path.is_file()
         size = db_path.stat().st_size if exists else 0
         total_bytes += size

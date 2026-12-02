@@ -89,7 +89,7 @@ function fakeCompute(): FakeCompute {
     "workspace.sync": (params) => ({
       descriptor: {
         kind: "workspace_persistent",
-        db_path: join(String(params.workdir), ".zhixi", "workspace.duckdb"),
+        db_path: join(String(params.workdir), ".datawhisper", "workspace.duckdb"),
         name: String(params.name),
       },
       tables: ["data"],

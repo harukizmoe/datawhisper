@@ -8,7 +8,7 @@
  * - 触发方式复用 `conversations.submitTurn`（本轮上下文、工具集收敛、模型兜底都在那里），
  *   不自建 agent 循环。`requestId` 用飞书 `event_id`：飞书重投同一事件时 pi-durable 会把输入
  *   当成同一次提交处理，不会重复执行一轮。
- * - 一轮结束后把助手回复以卡片 Markdown 发回该群（旧实现 `send_markdown("**🤖 智析 Agent**\n…")`），
+ * - 一轮结束后把助手回复以卡片 Markdown 发回该群（旧实现 `send_markdown("**🤖 DataWhisper Agent**\n…")`），
  *   与本机 Web 侧的可见性一致。
  * - 事件级去重落在持久账本里：`started` 表示上次投递中途崩溃（重投时接着等待并回填回复），
  *   `done` 表示已处理完（直接忽略）。
@@ -97,7 +97,7 @@ export async function dispatchInboundEvent(
     if (submission !== undefined) await submission.wait(deps.context);
     const answer = await latestAssistantText(deps, link.conversationId);
     if (answer !== "") {
-      await deps.client.sendMarkdown(`**🤖 智析 Agent**\n${answer}`, {
+      await deps.client.sendMarkdown(`**🤖 DataWhisper Agent**\n${answer}`, {
         receiveId: parsed.chatId,
         receiveIdType: "chat_id",
       });

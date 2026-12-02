@@ -329,7 +329,7 @@ export class CommandRegistry {
 // Packaging fallback for installations missing the command content folder: [name, description, icon, category].
 function fallbackTable(): ReadonlyArray<readonly [string, string, string, string]> {
   return [
-    ["help", say("Show the available DataWhisper Agent commands and how to use them", "查看智析 Agent 可用命令及使用方法"), "❓", "tools"],
+    ["help", say("Show the available DataWhisper Agent commands and how to use them", "查看 DataWhisper Agent 可用命令及使用方法"), "❓", "tools"],
     ["clear", say("Clear the current conversation but keep the data source, model and workspace connections", "清除当前对话内容，保留数据源、模型和工作目录连接"), "🧹", "session"],
     ["compact", say("Compact the current conversation context now, keeping key conclusions and recent content", "立即压缩当前对话上下文，保留关键结论和最近内容"), "🗜️", "session"],
     ["instruction", say("Set a temporary instruction that applies only to the current analysis conversation", "设置仅对当前分析对话生效的临时指令"), "📝", "session"],

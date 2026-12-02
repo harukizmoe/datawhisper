@@ -2,7 +2,7 @@
  * 属于某个工作区的对话，每一轮系统提示末尾附带的工作区块。
  *
  * 内容：工作区名称与目录、权限、用户在应用里写的说明，以及目录里已有的分层指令文件
- * （`agent/instructions.ts`：`<数据目录>/ZHIXI.md`、`<目录>/ZHIXI.md`、`<目录>/ZHIXI.local.md`）。
+ * （`agent/instructions.ts`：`<数据目录>/DATAWHISPER.md`、`<目录>/DATAWHISPER.md`、`<目录>/DATAWHISPER.local.md`）。
  * 普通聊天没有这个块。
  */
 

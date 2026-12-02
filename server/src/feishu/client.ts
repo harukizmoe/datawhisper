@@ -146,7 +146,7 @@ export class FeishuClient {
 
   /** 旧 `send_test_message`：设置页的「发送测试消息」。 */
   async sendTestMessage(): Promise<void> {
-    await this.sendText(say("DataWhisper Agent is now connected to the Feishu app bot. Analysis results can be synced to this chat from now on.", "智析 Agent 已成功连接飞书应用机器人。后续分析结果将可同步至此群。"));
+    await this.sendText(say("DataWhisper Agent is now connected to the Feishu app bot. Analysis results can be synced to this chat from now on.", "DataWhisper Agent 已成功连接飞书应用机器人。后续分析结果将可同步至此群。"));
   }
 
   /** 低层请求：返回状态码与已解析的 JSON（解析失败时为 undefined），由调用方各自翻译错误。 */

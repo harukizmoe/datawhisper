@@ -5,7 +5,7 @@
  * 对话本身只记 `scope`（见 `source-store.ts`），不再各自保存工作区副本。
  *
  * 说明（`instructions`）存在应用数据目录，不写进用户文件夹：不污染用户的项目，
- * 也不会与用户自己放在目录里的 `ZHIXI.md` 冲突（后者由 `agent/instructions.ts` 另行读取）。
+ * 也不会与用户自己放在目录里的 `DATAWHISPER.md` 冲突（后者由 `agent/instructions.ts` 另行读取）。
  */
 
 import { createHash } from "node:crypto";

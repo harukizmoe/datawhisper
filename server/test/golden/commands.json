@@ -151,7 +151,7 @@
    },
    {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -172,7 +172,7 @@
     "path": "commands/help.md",
     "public": {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -649,7 +649,7 @@
   "commands": [
    {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -670,7 +670,7 @@
     "path": null,
     "public": {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -1424,7 +1424,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -1445,7 +1445,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -2419,7 +2419,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -2440,7 +2440,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -3377,7 +3377,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -3398,7 +3398,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -4910,7 +4910,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -4931,7 +4931,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -5721,7 +5721,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -5742,7 +5742,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -6497,7 +6497,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -6518,7 +6518,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -7196,7 +7196,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -7217,7 +7217,7 @@
      "path": "commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -11488,7 +11488,7 @@
     },
     {
      "name": "help",
-     "description": "查看智析 Agent 可用命令及使用方法",
+     "description": "查看 DataWhisper Agent 可用命令及使用方法",
      "type": "local",
      "aliases": [
       "h",
@@ -11509,7 +11509,7 @@
      "path": "../../home/harukiz/workspace/agent/datawhisper/commands/help.md",
      "public": {
       "name": "help",
-      "description": "查看智析 Agent 可用命令及使用方法",
+      "description": "查看 DataWhisper Agent 可用命令及使用方法",
       "type": "local",
       "aliases": [
        "h",
@@ -14201,7 +14201,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14233,7 +14233,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14265,7 +14265,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14297,7 +14297,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14329,7 +14329,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14361,7 +14361,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",
@@ -14393,7 +14393,7 @@
    "reason": "",
    "public": {
     "name": "help",
-    "description": "查看智析 Agent 可用命令及使用方法",
+    "description": "查看 DataWhisper Agent 可用命令及使用方法",
     "type": "local",
     "aliases": [
      "h",

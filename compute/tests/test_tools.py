@@ -73,12 +73,12 @@ def worker_env(data_root: Path) -> dict:
         k: v for k, v in os.environ.items()
         if not k.endswith("_API_KEY") and k not in {
             "RAILWAY_PROJECT_ID", "RAILWAY_VOLUME_MOUNT_PATH", "VERCEL",
-            "BAA_DESKTOP_LIFECYCLE", "BAA_RESOURCE_DIR",
+            "DATAWHISPER_DESKTOP_LIFECYCLE", "DATAWHISPER_RESOURCE_DIR",
         }
     }
     env.update({
-        "BAA_DATA_DIR": str(data_root),
-        "BAA_SKIP_DEPENDENCY_CHECK": "1",
+        "DATAWHISPER_DATA_DIR": str(data_root),
+        "DATAWHISPER_SKIP_DEPENDENCY_CHECK": "1",
         "PYTHONHASHSEED": "0",
         "TZ": "UTC",
     })

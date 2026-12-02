@@ -10,7 +10,7 @@
  * - 凭据 id 固定（`feishu:app-secret`、`feishu:event-verification-token`），重新保存时直接覆盖，
  *   不需要记录旧引用再删除，也就不会留下孤儿条目。
  *
- * 环境变量沿用旧实现的语义（`BAA_FEISHU_*`），只用于本机开发/自动化，配置文件优先。
+ * 环境变量沿用旧实现的语义（`DATAWHISPER_FEISHU_*`），只用于本机开发/自动化，配置文件优先。
  */
 
 import { say } from "../i18n.ts";
@@ -127,13 +127,13 @@ export class FeishuConfigStore {
 
   /** 是否保存过 App Secret（配置文件或环境变量）。 */
   hasSecret(): boolean {
-    return this.config.appSecretRef !== "" || (this.env.BAA_FEISHU_APP_SECRET ?? "").trim() !== "";
+    return this.config.appSecretRef !== "" || (this.env.DATAWHISPER_FEISHU_APP_SECRET ?? "").trim() !== "";
   }
 
   hasEventVerificationToken(): boolean {
     return (
       this.config.eventVerificationTokenRef !== "" ||
-      (this.env.BAA_FEISHU_EVENT_VERIFICATION_TOKEN ?? "").trim() !== ""
+      (this.env.DATAWHISPER_FEISHU_EVENT_VERIFICATION_TOKEN ?? "").trim() !== ""
     );
   }
 
@@ -145,7 +145,7 @@ export class FeishuConfigStore {
     } catch {
       throw new FeishuBotError(say("Save the Feishu App ID first", "请先保存飞书 App ID"));
     }
-    const envSecret = (this.env.BAA_FEISHU_APP_SECRET ?? "").trim();
+    const envSecret = (this.env.DATAWHISPER_FEISHU_APP_SECRET ?? "").trim();
     if (envSecret !== "") return { appId, appSecret: envSecret };
     if (this.config.appSecretRef === "") throw new FeishuBotError(say("Save the Feishu App Secret first", "请先保存飞书 App Secret"));
     try {
@@ -160,7 +160,7 @@ export class FeishuConfigStore {
 
   /** 旧的 `event_verification_token()`：只在 Webhook 校验需要时读取。 */
   async resolveEventVerificationToken(): Promise<string> {
-    const envToken = (this.env.BAA_FEISHU_EVENT_VERIFICATION_TOKEN ?? "").trim();
+    const envToken = (this.env.DATAWHISPER_FEISHU_EVENT_VERIFICATION_TOKEN ?? "").trim();
     if (envToken !== "") return envToken;
     if (this.config.eventVerificationTokenRef === "") {
       throw new FeishuBotError(say("Save the event verification token in the Feishu bot settings first", "请先在飞书机器人设置中保存事件校验 Token"));
@@ -236,17 +236,17 @@ async function readConfig(
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  const envEnabled = ["1", "true", "yes"].includes((env.BAA_FEISHU_ENABLED ?? "").toLowerCase());
-  const transport = raw.inbound_transport ?? env.BAA_FEISHU_INBOUND_TRANSPORT;
-  const receiveIdType = String(raw.receive_id_type ?? env.BAA_FEISHU_RECEIVE_ID_TYPE ?? "chat_id");
+  const envEnabled = ["1", "true", "yes"].includes((env.DATAWHISPER_FEISHU_ENABLED ?? "").toLowerCase());
+  const transport = raw.inbound_transport ?? env.DATAWHISPER_FEISHU_INBOUND_TRANSPORT;
+  const receiveIdType = String(raw.receive_id_type ?? env.DATAWHISPER_FEISHU_RECEIVE_ID_TYPE ?? "chat_id");
   return {
     enabled: typeof raw.enabled === "boolean" ? raw.enabled : envEnabled,
-    appId: String(raw.app_id || env.BAA_FEISHU_APP_ID || ""),
+    appId: String(raw.app_id || env.DATAWHISPER_FEISHU_APP_ID || ""),
     appSecretRef: String(raw.app_secret_ref ?? ""),
     eventVerificationTokenRef: String(raw.event_verification_token_ref ?? ""),
     inboundTransport: transport === "webhook" ? "webhook" : "long_connection",
     receiveIdType: receiveIdType === "open_id" ? "open_id" : "chat_id",
-    receiveId: String(raw.receive_id || env.BAA_FEISHU_RECEIVE_ID || ""),
+    receiveId: String(raw.receive_id || env.DATAWHISPER_FEISHU_RECEIVE_ID || ""),
     updatedAt: String(raw.updated_at ?? ""),
   };
 }

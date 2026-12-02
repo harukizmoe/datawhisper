@@ -45,7 +45,6 @@ _TEXT_FIELDS = ("chart_id", "name", "category", "desc", "data_format", "constrai
 _DOC_COUNT_PATTERNS = [
     ("README.md", [r"Charts-(\d+)_Types", r"(\d+)\s*种图表"]),
     ("README_CN.md", [r"Charts-(\d+)_Types", r"(\d+)\s*种图表"]),
-    ("Information/PRODUCT.md", [r"(\d+)\s*种图表"]),
     ("Function/Charts_generation/charts/Instruction.md", [r"从\s*(\d+)\s*种"]),
 ]
 

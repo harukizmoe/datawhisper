@@ -65,8 +65,8 @@ const SPREADSHEET_SUFFIXES: Readonly<Record<string, true>> = {
 };
 const SKIP_DIRS: Readonly<Record<string, true>> = {
   ".git": true,
-  ".zhixi": true,
-  ".baa_cache": true,
+  ".datawhisper": true,
+  ".datawhisper_cache": true,
   node_modules: true,
   __pycache__: true,
   ".venv": true,
