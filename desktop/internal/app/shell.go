@@ -51,7 +51,7 @@ const (
 
 const (
 	// repoURL 是源码仓库；Documentation 与 Report an Issue 都指向这里。
-	repoURL   = "https://github.com/Zafer-Liu/Data-Analysis-Agent"
+	repoURL   = "https://github.com/harukizmoe/datawhisper"
 	issuesURL = repoURL + "/issues/new"
 )
 

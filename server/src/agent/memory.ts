@@ -7,11 +7,11 @@
  *
  * 布局（单用户，无 user id）：
  *   user 作用域       `<userDir>/memories/<name>.md`                （类型 `user`、`feedback`）
- *   workspace 作用域  `<workspaceRoot>/.zhixi/memory/memories/<name>.md`（类型 `project`、`reference`）
+ *   workspace 作用域  `<workspaceRoot>/.datawhisper/memory/memories/<name>.md`（类型 `project`、`reference`）
  * 每个文件形如 `---\n<YAML frontmatter>---\n<body>`。
  *
  * 与 Python 的差异：那里的 `list_records` 每次调用还会重写 `<scope>/MEMORY.md`（读取路径上的写入，
- * 会在用户工作区内创建 `.zhixi/memory`；而没有任何地方读取该文件）。这里的读取无副作用；
+ * 会在用户工作区内创建 `.datawhisper/memory`；而没有任何地方读取该文件）。这里的读取无副作用；
  * 写入侧应使用 {@link renderMemoryIndex} 刷新 MEMORY.md。
  */
 import { readdirSync, statSync } from "node:fs";
@@ -35,7 +35,7 @@ export const MAX_BODY_CHARS = 2_000;
 export const MAX_RECORDS = 200;
 export const MAX_INDEX_CHARS = 25_000;
 /** 相对于 workspace 根目录的工作区记忆根目录。 */
-export const WORKSPACE_MEMORY_SUBDIR = join(".zhixi", "memory");
+export const WORKSPACE_MEMORY_SUBDIR = join(".datawhisper", "memory");
 
 export type MemoryType = "user" | "feedback" | "project" | "reference";
 export type MemoryScope = "user" | "workspace";

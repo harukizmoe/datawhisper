@@ -140,7 +140,7 @@ describe("validation and index rendering", () => {
     for (const row of golden.index_probe) expect(renderMemoryIndex(row.records)).toBe(row.index);
   });
 
-  test("reading never writes: no MEMORY.md, no .zhixi directory is created", () => {
+  test("reading never writes: no MEMORY.md, no .datawhisper directory is created", () => {
     const root = mkdtempSync(join(tmpdir(), "dw-memory-"));
     temps.push(root);
     cpSync(join(memoryFixtures, "basic"), root, { recursive: true });
@@ -148,11 +148,11 @@ describe("validation and index rendering", () => {
     expect(before("data/memory/MEMORY.md")).toBe(false);
     renderMemorySection(dirsFor(root, true));
     expect(before("data/memory/MEMORY.md")).toBe(false);
-    expect(before("ws/.zhixi/memory/MEMORY.md")).toBe(false);
+    expect(before("ws/.datawhisper/memory/MEMORY.md")).toBe(false);
     const fresh = join(root, "fresh-ws");
     mkdirSync(fresh);
     renderMemorySection({ userDir: join(root, "data", "memory"), workspaceRoot: fresh });
-    expect(existsSync(join(fresh, ".zhixi"))).toBe(false);
+    expect(existsSync(join(fresh, ".datawhisper"))).toBe(false);
   });
 
   test("equal updated_at keeps file-name order (Python's order there is filesystem-dependent)", () => {

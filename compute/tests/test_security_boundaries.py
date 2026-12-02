@@ -181,16 +181,16 @@ class UploadLimitTests(unittest.TestCase):
             path = Path(tmp) / "bomb.xlsx"
             with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
                 archive.writestr("sheet1.xml", b"0" * (1024 * 1024))
-            old = os.environ.get("BAA_MAX_WORKBOOK_UNCOMPRESSED_BYTES")
-            os.environ["BAA_MAX_WORKBOOK_UNCOMPRESSED_BYTES"] = "1024"
+            old = os.environ.get("DATAWHISPER_MAX_WORKBOOK_UNCOMPRESSED_BYTES")
+            os.environ["DATAWHISPER_MAX_WORKBOOK_UNCOMPRESSED_BYTES"] = "1024"
             try:
                 with self.assertRaises(ValueError):
                     check_workbook_limits(str(path))
             finally:
                 if old is None:
-                    os.environ.pop("BAA_MAX_WORKBOOK_UNCOMPRESSED_BYTES", None)
+                    os.environ.pop("DATAWHISPER_MAX_WORKBOOK_UNCOMPRESSED_BYTES", None)
                 else:
-                    os.environ["BAA_MAX_WORKBOOK_UNCOMPRESSED_BYTES"] = old
+                    os.environ["DATAWHISPER_MAX_WORKBOOK_UNCOMPRESSED_BYTES"] = old
 
     def test_normal_workbook_passes_limits(self):
         from compute.data.sources.excel import check_workbook_limits

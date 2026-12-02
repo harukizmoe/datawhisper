@@ -30,7 +30,7 @@
 | 界面 | Go + MyGo 原生 UI，锁定 `github.com/egoist/mygo v0.7.4`；Plotly 图表、drawio 画布、仪表盘这类 HTML 内容用 MyGo 的 Web view 组件嵌入 |
 | 界面协议 | 新协议：界面连接或重连时先拿到对话的当前状态，之后服务只推送增量；不兼容旧 SSE 事件 |
 | 模型 | 不提供模型或 token 服务；用户自己配置提供商、模型和 API key |
-| 云端功能 | 只保留飞书机器人长连接。删除登录与用户（含邮箱验证码、找回密码、`BAA_CLOUD_AUTH_URL` 云端转发、`desktop_token`）、管理后台、每日 token 配额、平台托管模型（`HOSTED_MODEL_SPECS`）、Docker/Railway/Vercel 部署 |
+| 云端功能 | 只保留飞书机器人长连接。删除登录与用户（含邮箱验证码、找回密码、`DATAWHISPER_CLOUD_AUTH_URL` 云端转发、`desktop_token`）、管理后台、每日 token 配额、平台托管模型（`HOSTED_MODEL_SPECS`）、Docker/Railway/Vercel 部署 |
 | 用户 | 单用户应用，不需要登录；数据属于本机当前系统用户 |
 | agent 核心 | `@earendil-works/pi-durable`，锁定精确版本 `1.5.0`（同时锁 `pi-ai`、`chord` 1.5.0） |
 | agent 运行时 | Bun（P0.3 已验证 pi-durable 1.5.0 在 Bun 1.4.4 上可用，见 `docs/refactor/p0.3-findings.md`） |
@@ -40,7 +40,7 @@
 | 存储 | 本地一个 SQLite 库（单用户） |
 | 历史数据 | 写一次性迁移脚本，导入 pi-durable 存储 |
 | 推进方式 | 在本分支上按模块逐步替换，每个阶段都能运行和验证 |
-| 上游 | 独立维护，不再合并 `Zafer-Liu/Data-Analysis-Agent` |
+| 上游 | 独立维护 |
 | 测试基线 | 在本分支写测试，对本地运行的旧 Flask 服务录制基线；不改 `main` |
 
 ## 3. 现状（迁移输入）

@@ -9,6 +9,7 @@ import { withConversationSources } from "../tools/compute/inject.ts";
 import { withChartPersistence } from "../tools/compute/persist.ts";
 import type { SourceDoc, SourceDocStore } from "../ipc/source-store.ts";
 import { isDirectory, type WorkspaceRecord, type WorkspaceStore } from "../ipc/workspace-store.ts";
+import { metaPath, workspaceCacheDir } from "../ipc/workspace-meta.ts";
 import { say } from "../i18n.ts";
 import { createToolResultStore, type ToolResultStore } from "../tools/guard/spill.ts";
 import { createConversationDocs } from "../tools/app/docs.ts";
@@ -91,8 +92,8 @@ export function assembleTools(config: Config, compute: ComputeClient, sessionId:
         userRoot: record.workdir,
         // 写入由权限模式在 `beforeTool` 里把关；文件系统层只负责目录边界与敏感文件过滤。
         userPermission: "read_write",
-        metaDir: join(record.workdir, ".zhixi"),
-        cacheDir: join(record.workdir, ".baa_cache"),
+        metaDir: metaPath(record.workdir),
+        cacheDir: workspaceCacheDir(record.workdir),
       });
       workspaceFsCache.set(key, instance);
     }

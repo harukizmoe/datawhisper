@@ -89,13 +89,13 @@
   {
    "id": "truncate-over",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "repeat": {
       "unit": "x",
       "times": 20000
      }
     },
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "repeat": {
       "unit": "x",
       "times": 10000
@@ -108,13 +108,13 @@
   {
    "id": "truncate-emoji",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "repeat": {
       "unit": "😀",
       "times": 13000
      }
     },
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "repeat": {
       "unit": "😀",
       "times": 13000
@@ -127,7 +127,7 @@
   {
    "id": "exact-limit",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "repeat": {
       "unit": "x",
       "times": 24980
@@ -140,7 +140,7 @@
   {
    "id": "one-over-limit",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "repeat": {
       "unit": "x",
       "times": 24981
@@ -153,7 +153,7 @@
   {
    "id": "cjk-limit",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "repeat": {
       "unit": "字",
       "times": 24983
@@ -166,7 +166,7 @@
   {
    "id": "separators",
    "files": {
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "a @include <inc.md> b\u000bc\fd\u001ce\u001df\u001egh\n  @include <inc.md> tail"
     },
     "ws/inc.md": {
@@ -179,7 +179,7 @@
   {
    "id": "crlf",
    "files": {
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "x\r\n@include <inc.md>\r\ny\rz\r\n\r\nlast"
     },
     "ws/inc.md": {
@@ -192,10 +192,10 @@
   {
    "id": "invalid-utf8",
    "files": {
-    "user/ZHIXI.md": {
+    "user/DATAWHISPER.md": {
      "b64": "YmFkIP/+IGJ5dGVzCg=="
     },
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "ok\n@include <bad.md>\nafter\n"
     },
     "ws/bad.md": {
@@ -203,12 +203,12 @@
     }
    },
    "has_workspace": true,
-   "output": "\n\n[PROJECT INSTRUCTIONS]\n[USER INSTRUCTIONS]\n<!-- @include unreadable: ZHIXI.md -->\n\n---\n\n[WORKSPACE INSTRUCTIONS]\nok\n<!-- @include unreadable: bad.md -->\nafter\n[END PROJECT INSTRUCTIONS]"
+   "output": "\n\n[PROJECT INSTRUCTIONS]\n[USER INSTRUCTIONS]\n<!-- @include unreadable: DATAWHISPER.md -->\n\n---\n\n[WORKSPACE INSTRUCTIONS]\nok\n<!-- @include unreadable: bad.md -->\nafter\n[END PROJECT INSTRUCTIONS]"
   },
   {
    "id": "bom",
    "files": {
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "b64": "77u/d2l0aCBib20KQGluY2x1ZGUgPGluYy5tZD4K"
     },
     "ws/inc.md": {
@@ -224,7 +224,7 @@
    "files": {
     "outside/x.md": "outside content\n",
     "ws/real.md": "real inside\n",
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "top\n@include <link/x.md>\n@include <inner-link.md>\n@include <dangling.md>\n@include <link>\n@include <dir-link/y.md>\nend\n"
     },
     "ws/link": {
@@ -247,7 +247,7 @@
   {
    "id": "symlink-root",
    "files": {
-    "real-ws/ZHIXI.md": {
+    "real-ws/DATAWHISPER.md": {
      "text": "via symlinked root\n@include <inc.md>\n@include <../escape.md>\n"
     },
     "real-ws/inc.md": "inc\n",
@@ -265,7 +265,7 @@
     "elsewhere/deep/keep.txt": "x",
     "elsewhere/target.md": "target outside\n",
     "ws/inner/target.md": "inner target\n",
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "@include <jump/../target.md>\n@include <inner/../inner/target.md>\n"
     },
     "ws/jump": {
@@ -278,7 +278,7 @@
   {
    "id": "dir-with-md-name",
    "files": {
-    "ws/ZHIXI.md": "@include <thing.md>\n",
+    "ws/DATAWHISPER.md": "@include <thing.md>\n",
     "ws/thing.md/keep": "x"
    },
    "has_workspace": true,
@@ -288,7 +288,7 @@
    "id": "ws-is-file",
    "files": {
     "ws": "this is a file, not a directory\n",
-    "user/ZHIXI.md": "user only\n"
+    "user/DATAWHISPER.md": "user only\n"
    },
    "has_workspace": false,
    "output": "\n\n[PROJECT INSTRUCTIONS]\n[USER INSTRUCTIONS]\nuser only\n[END PROJECT INSTRUCTIONS]"
@@ -296,7 +296,7 @@
   {
    "id": "whitespace-includes",
    "files": {
-    "ws/ZHIXI.md": {
+    "ws/DATAWHISPER.md": {
      "text": "　@include　<　inc.md　>　\n@include\u001c<inc.md>\n@include <inc.md>\n@include <inc.md> \n"
     },
     "ws/inc.md": "I\n"
@@ -307,7 +307,7 @@
   {
    "id": "multi-gt",
    "files": {
-    "ws/ZHIXI.md": "@include <a>b.md>\n@include <a.md>>\n",
+    "ws/DATAWHISPER.md": "@include <a>b.md>\n@include <a.md>>\n",
     "ws/a.md": "A\n"
    },
    "has_workspace": true,
@@ -316,7 +316,7 @@
   {
    "id": "depth-fan",
    "files": {
-    "ws/ZHIXI.md": "@include <l1.md>\n@include <l1.md>\n",
+    "ws/DATAWHISPER.md": "@include <l1.md>\n@include <l1.md>\n",
     "ws/l1.md": "1\n@include <l2.md>\n",
     "ws/l2.md": "2\n@include <l3.md>\n",
     "ws/l3.md": "3\n@include <l4.md>\n",
@@ -331,11 +331,11 @@
  "cache": {
   "id": "mtime-cache",
   "files": {
-   "user/ZHIXI.md": {
+   "user/DATAWHISPER.md": {
     "text": "user v1\n",
     "mtime": 1000
    },
-   "ws/ZHIXI.md": {
+   "ws/DATAWHISPER.md": {
     "text": "ws v1\n@include <inc.md>\n",
     "mtime": 1000
    },
@@ -350,7 +350,7 @@
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.md",
+    "path": "ws/DATAWHISPER.md",
     "entry": {
      "text": "ws v2 same mtime\n@include <inc.md>\n",
      "mtime": 1000
@@ -372,7 +372,7 @@
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.md",
+    "path": "ws/DATAWHISPER.md",
     "entry": {
      "text": "ws v3 new mtime\n@include <inc.md>\n",
      "mtime": 2000
@@ -383,7 +383,7 @@
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.local.md",
+    "path": "ws/DATAWHISPER.local.md",
     "entry": {
      "text": "local appears\n",
      "mtime": 3000
@@ -394,7 +394,7 @@
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.local.md",
+    "path": "ws/DATAWHISPER.local.md",
     "entry": {
      "text": "local edited same mtime\n",
      "mtime": 3000
@@ -405,28 +405,28 @@
    },
    {
     "op": "remove",
-    "path": "ws/ZHIXI.local.md"
+    "path": "ws/DATAWHISPER.local.md"
    },
    {
     "op": "render"
    },
    {
     "op": "remove",
-    "path": "user/ZHIXI.md"
+    "path": "user/DATAWHISPER.md"
    },
    {
     "op": "render"
    },
    {
     "op": "remove",
-    "path": "ws/ZHIXI.md"
+    "path": "ws/DATAWHISPER.md"
    },
    {
     "op": "render"
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.md",
+    "path": "ws/DATAWHISPER.md",
     "entry": {
      "text": "back again\n",
      "mtime": 1000
@@ -437,7 +437,7 @@
    },
    {
     "op": "write",
-    "path": "ws/ZHIXI.md",
+    "path": "ws/DATAWHISPER.md",
     "entry": {
      "text": "older mtime goes back in time\n",
      "mtime": 500

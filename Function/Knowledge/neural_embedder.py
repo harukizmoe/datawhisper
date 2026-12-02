@@ -36,9 +36,16 @@ log = logging.getLogger(__name__)
 
 # ── Model path resolution ────────────────────────────────────────────────────
 
-_CACHE_DIR = pathlib.Path(
+_MODEL_ROOT = pathlib.Path(
     os.environ.get("LOCALAPPDATA", os.path.expanduser("~"))
-) / "baa_models" / "models--BAAI--bge-small-zh-v1.5" / "snapshots"
+) / "datawhisper_models"
+_LEGACY_MODEL_ROOT = _MODEL_ROOT.parent / "baa_models"
+if not _MODEL_ROOT.exists() and _LEGACY_MODEL_ROOT.is_dir():
+    try:
+        _LEGACY_MODEL_ROOT.rename(_MODEL_ROOT)
+    except OSError:
+        pass
+_CACHE_DIR = _MODEL_ROOT / "models--BAAI--bge-small-zh-v1.5" / "snapshots"
 
 _MODEL_DIR: pathlib.Path | None = None
 if _CACHE_DIR.exists():
@@ -67,17 +74,17 @@ def _load_saved_config() -> dict:
 
 _SAVED_CONFIG = _load_saved_config()
 _CLOUD_URL = (
-    os.environ.get("BAA_CLOUD_EMBED_URL")
+    os.environ.get("DATAWHISPER_CLOUD_EMBED_URL")
     or _SAVED_CONFIG.get("cloud_url")
-    or "https://embed.zafer-liu-product.xyz"
+    or ""
 ).strip()
 _CLOUD_TOKEN = (
-    os.environ.get("BAA_CLOUD_EMBED_TOKEN")
+    os.environ.get("DATAWHISPER_CLOUD_EMBED_TOKEN")
     or _SAVED_CONFIG.get("cloud_token")
     or ""
 ).strip()
 _CLOUD_MODEL = (
-    os.environ.get("BAA_CLOUD_EMBED_MODEL")
+    os.environ.get("DATAWHISPER_CLOUD_EMBED_MODEL")
     or _SAVED_CONFIG.get("cloud_model")
     or "bge-large-zh"
 ).strip()
@@ -89,7 +96,7 @@ _query_embedding_cache: dict[tuple[str, str], list[float]] = {}
 
 # -- Embedding mode override (auto / cloud / local / hash) -------------------
 _embed_mode = (
-    os.environ.get("BAA_EMBED_MODE")
+    os.environ.get("DATAWHISPER_EMBED_MODE")
     or _SAVED_CONFIG.get("mode")
     or "auto"
 ).strip().lower()

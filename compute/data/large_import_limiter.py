@@ -13,9 +13,9 @@ from compute.i18n import say
 from compute.infrastructure.paths import content_data_path
 
 
-MAX_CONCURRENT_IMPORTS = max(1, int(os.environ.get("BAA_MAX_CONCURRENT_IMPORTS", "2")))
-SLOT_LEASE_SECONDS = max(30, int(os.environ.get("BAA_IMPORT_SLOT_LEASE_SECONDS", "600")))
-RETRY_SECONDS = max(0.1, float(os.environ.get("BAA_IMPORT_SLOT_RETRY_SECONDS", "1")))
+MAX_CONCURRENT_IMPORTS = max(1, int(os.environ.get("DATAWHISPER_MAX_CONCURRENT_IMPORTS", "2")))
+SLOT_LEASE_SECONDS = max(30, int(os.environ.get("DATAWHISPER_IMPORT_SLOT_LEASE_SECONDS", "600")))
+RETRY_SECONDS = max(0.1, float(os.environ.get("DATAWHISPER_IMPORT_SLOT_RETRY_SECONDS", "1")))
 
 
 class ImportSlot:

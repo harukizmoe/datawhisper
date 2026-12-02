@@ -10,7 +10,7 @@
   - 两者注册到同一个 DuckDB 连接，可跨源 JOIN。
 
 Python 侧无状态：工作区的身份与根目录由 server 在每次请求里给出，这里只负责
-  - WorkspaceRuntime：由根目录推出的路径容器（artifacts/.baa_cache/.zhixi）、
+  - WorkspaceRuntime：由根目录推出的路径容器（artifacts/.datawhisper_cache/.datawhisper）、
     注册快照读写、数据文件枚举与 SQL 读取白名单
   - validate_workdir：根目录的黑名单校验
 不保存挂载状态、会话绑定或引用计数。
@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
 
-from compute.infrastructure.paths import content_data_path, resource_path
+from compute.infrastructure.paths import content_data_path, migrate_workspace_dirs, resource_path
 from compute.i18n import say
 
 log = logging.getLogger(__name__)
@@ -173,8 +173,8 @@ class WorkspaceRuntime:
     workdir: Path                        # 工作目录（resolve 后的绝对路径）
     metadata_revision: int = 1
     artifacts_dir: Path = field(init=False)   # 产出物目录（workdir/artifacts）
-    cache_dir: Path = field(init=False)       # Parquet 缓存目录（workdir/.baa_cache）
-    meta_dir: Path = field(init=False)        # 元数据目录（workdir/.zhixi）—— 持久化 DB + registry
+    cache_dir: Path = field(init=False)       # Parquet 缓存目录（workdir/.datawhisper_cache）
+    meta_dir: Path = field(init=False)        # 元数据目录（workdir/.datawhisper）—— 持久化 DB + registry
     db_path: Path = field(init=False)         # 持久化 DuckDB 文件（meta_dir/workspace.duckdb）
     registry_path: Path = field(init=False)   # 文件注册快照（meta_dir/registry.json）
 
@@ -191,10 +191,11 @@ class WorkspaceRuntime:
     extra_roots: List[Path] = field(default_factory=lambda: _default_extra_roots())
 
     def __post_init__(self):
+        migrate_workspace_dirs(self.workdir)
         # artifacts 和 cache 在工作目录下创建
         self.artifacts_dir = self.workdir / "artifacts"
-        self.cache_dir = self.workdir / ".baa_cache"
-        self.meta_dir = self.workdir / ".zhixi"
+        self.cache_dir = self.workdir / ".datawhisper_cache"
+        self.meta_dir = self.workdir / ".datawhisper"
         self.db_path = self.meta_dir / "workspace.duckdb"
         self.registry_path = self.meta_dir / "registry.json"
         self.artifacts_dir.mkdir(parents=True, exist_ok=True)
@@ -214,11 +215,11 @@ class WorkspaceRuntime:
         """递归列出工作目录内可作为数据源候选的文件。
 
         返回 [{"name": "子目录/销售.xlsx", "size": 12345, "suffix": ".xlsx"}, ...]
-        跳过 artifacts/、.zhixi/、.baa_cache/、隐藏目录/文件、黑名单路径。
+        跳过 artifacts/、.datawhisper/、.datawhisper_cache/、隐藏目录/文件、黑名单路径。
         """
         results: List[dict] = []
         max_files = max(1, int(max_files))
-        skip_dirs = {"artifacts", ".zhixi", ".baa_cache", "__pycache__", "node_modules", ".venv"}
+        skip_dirs = {"artifacts", ".datawhisper", ".datawhisper_cache", "__pycache__", "node_modules", ".venv"}
         try:
             root = self.workdir.resolve()
             for current, dirs, filenames in os.walk(self.workdir, followlinks=False):

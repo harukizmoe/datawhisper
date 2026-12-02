@@ -3,7 +3,7 @@
 """WorkspacePersistentSource — 持久化 DuckDB 数据源（A5+）。
 
 与 CSVDataSource / ExcelDataSource 不同，本类使用工作目录下的
-``.zhixi/workspace.duckdb`` 持久化文件连接，关闭软件后表仍在。
+``.datawhisper/workspace.duckdb`` 持久化文件连接，关闭软件后表仍在。
 
 设计要点：
   - 连接：``duckdb.connect(str(db_path))`` 持久化到磁盘
@@ -44,7 +44,7 @@ from compute.data.large_import_limiter import acquire_large_import_slot
 
 log = logging.getLogger(__name__)
 
-CSV_JOB_THRESHOLD_BYTES = int(os.environ.get("BAA_CSV_JOB_THRESHOLD", 25_000_000))
+CSV_JOB_THRESHOLD_BYTES = int(os.environ.get("DATAWHISPER_CSV_JOB_THRESHOLD", 25_000_000))
 
 
 def csv_requires_job(path: str) -> bool:
@@ -67,9 +67,9 @@ def _csv_scan_sql(file_path: str) -> str:
 
 def _configure_bulk_connection(conn: duckdb.DuckDBPyConnection) -> None:
     """Apply conservative, locally configurable settings to a bulk import."""
-    threads = max(1, int(os.environ.get("BAA_DUCKDB_THREADS", "4")))
+    threads = max(1, int(os.environ.get("DATAWHISPER_DUCKDB_THREADS", "4")))
     conn.execute(f"PRAGMA threads={threads}")
-    memory_limit = os.environ.get("BAA_DUCKDB_MEMORY_LIMIT", "").strip()
+    memory_limit = os.environ.get("DATAWHISPER_DUCKDB_MEMORY_LIMIT", "").strip()
     if memory_limit:
         conn.execute("SET memory_limit = ?", [memory_limit])
 

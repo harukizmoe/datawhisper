@@ -157,7 +157,7 @@ export async function startService(config: Config, options: ServiceOptions = {})
     cwd: config.computeCwd,
     // Python 侧的数据根（`compute/infrastructure/paths.py::data_root`）必须与 Bun 的 `dataDir` 相同：
     // 否则仪表盘、图表、上传文件会写进仓库目录而不是应用数据目录。
-    env: { BAA_DATA_DIR: config.dataDir },
+    env: { DATAWHISPER_DATA_DIR: config.dataDir },
     onStderr: (line) => console.error(`[compute] ${line}`),
   });
   // 生产工具集：A 类纯 TS + B 类 compute 外壳。测试可以用 `options.tools` 覆盖（桩工具）。

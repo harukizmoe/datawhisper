@@ -25,7 +25,7 @@ function source(id: string): StoredSource {
     kind: "workspace_persistent",
     name: "📁 project",
     active: true,
-    descriptor: { kind: "workspace_persistent", db_path: "/data/project/.zhixi/workspace.duckdb", name: "📁 project" },
+    descriptor: { kind: "workspace_persistent", db_path: "/data/project/.datawhisper/workspace.duckdb", name: "📁 project" },
     tables: ["data"],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",

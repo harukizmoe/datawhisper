@@ -85,8 +85,8 @@ describe("import state", () => {
   function record(root: string, rel: string) {
     const full = join(root, rel);
     const stats = statSync(full);
-    const registryFile = join(root, ".zhixi", "registry.json");
-    mkdirSync(join(root, ".zhixi"), { recursive: true });
+    const registryFile = join(root, ".datawhisper", "registry.json");
+    mkdirSync(join(root, ".datawhisper"), { recursive: true });
     const registry = existsSync(registryFile) ? JSON.parse(readFileSync(registryFile, "utf8")) : {};
     registry[rel] = { sha256: "x", size: stats.size, mtime_ns: Math.round(stats.mtimeMs * 1e6), tables: ["t"] };
     writeFileSync(registryFile, JSON.stringify(registry));
@@ -125,8 +125,8 @@ describe("import state", () => {
     const root = workdir();
     writeFileSync(join(root, "notes.md"), "hi");
     writeFileSync(join(root, "data.csv"), "a\n1\n");
-    mkdirSync(join(root, ".zhixi"));
-    writeFileSync(join(root, ".zhixi", "registry.json"), "{not json");
+    mkdirSync(join(root, ".datawhisper"));
+    writeFileSync(join(root, ".datawhisper", "registry.json"), "{not json");
     const entries = listDirectory(root, "").entries;
     expect(entries.find((e) => e.name === "notes.md")).toMatchObject({ importState: "none", data: false });
     expect(entries.find((e) => e.name === "data.csv")).toMatchObject({ importState: "new", data: true });
@@ -142,9 +142,9 @@ describe("listPendingFiles", () => {
     writeFileSync(join(root, "reports", "c.xlsx"), "c");
     writeFileSync(join(root, "notes.md"), "x");
     const stats = statSync(join(root, "a.csv"));
-    mkdirSync(join(root, ".zhixi"));
+    mkdirSync(join(root, ".datawhisper"));
     writeFileSync(
-      join(root, ".zhixi", "registry.json"),
+      join(root, ".datawhisper", "registry.json"),
       JSON.stringify({ "a.csv": { sha256: "x", size: stats.size, mtime_ns: Math.round(stats.mtimeMs * 1e6) } }),
     );
     const { files, truncated } = listPendingFiles(root);
@@ -183,9 +183,9 @@ describe("readTextFile", () => {
     const root = workdir();
     writeFileSync(join(root, "sales.csv"), "a\n1\n");
     const stats = statSync(join(root, "sales.csv"));
-    mkdirSync(join(root, ".zhixi"));
+    mkdirSync(join(root, ".datawhisper"));
     writeFileSync(
-      join(root, ".zhixi", "registry.json"),
+      join(root, ".datawhisper", "registry.json"),
       JSON.stringify({ "sales.csv": { sha256: "x", size: stats.size, mtime_ns: Math.round(stats.mtimeMs * 1e6), tables: ["sales"] } }),
     );
     expect(listDirectory(root, "").entries.find((entry) => entry.name === "sales.csv")).toMatchObject({

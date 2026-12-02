@@ -23,15 +23,15 @@ from .base import DataSource
 log = logging.getLogger(__name__)
 
 # Files below this size keep the existing low-latency synchronous path.
-EXCEL_JOB_THRESHOLD_BYTES = int(os.environ.get("BAA_EXCEL_JOB_THRESHOLD", 5_000_000))
+EXCEL_JOB_THRESHOLD_BYTES = int(os.environ.get("DATAWHISPER_EXCEL_JOB_THRESHOLD", 5_000_000))
 
 # 工作簿解压/载入上限：挡住压缩炸弹与超大文件把 compute 进程打爆。
 # 阈值每次调用时读取，便于测试与运维调整。
 def _workbook_limits() -> tuple[int, int, int]:
     return (
-        int(os.environ.get("BAA_MAX_WORKBOOK_BYTES", str(512 * 1024 * 1024))),
-        int(os.environ.get("BAA_MAX_WORKBOOK_UNCOMPRESSED_BYTES", str(2 * 1024 * 1024 * 1024))),
-        int(os.environ.get("BAA_MAX_WORKBOOK_RATIO", "200")),
+        int(os.environ.get("DATAWHISPER_MAX_WORKBOOK_BYTES", str(512 * 1024 * 1024))),
+        int(os.environ.get("DATAWHISPER_MAX_WORKBOOK_UNCOMPRESSED_BYTES", str(2 * 1024 * 1024 * 1024))),
+        int(os.environ.get("DATAWHISPER_MAX_WORKBOOK_RATIO", "200")),
     )
 
 

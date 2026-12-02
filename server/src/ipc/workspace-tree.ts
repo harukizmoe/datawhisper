@@ -13,6 +13,7 @@ import { say } from "../i18n.ts";
 import { INVALID_PARAMS, invalidParams, RpcError } from "./errors.ts";
 import type { MethodParams, RpcMethod } from "./rpc.ts";
 import { WORKSPACE_ID_PATTERN } from "./source-store.ts";
+import { metaPath } from "./workspace-meta.ts";
 import type { WorkspaceStore } from "./workspace-store.ts";
 
 export const TREE_LIMIT = 500;
@@ -20,7 +21,7 @@ export const TREE_LIMIT = 500;
 const CHAIN_LIMIT = 8;
 
 /** 已知的大目录或生成物：照常列出但灰显，界面默认不展开。 */
-const IGNORED_NAMES: ReadonlySet<string> = new Set([".git", ".venv", "node_modules", "__pycache__", "artifacts", ".zhixi", ".baa_cache"]);
+const IGNORED_NAMES: ReadonlySet<string> = new Set([".git", ".venv", "node_modules", "__pycache__", "artifacts", ".datawhisper", ".datawhisper_cache"]);
 /** 敏感名字：不显示，也不让界面知道它们存在。 */
 const HIDDEN_SUFFIXES: ReadonlySet<string> = new Set([".key", ".pem", ".crt", ".pfx", ".keystore"]);
 const DATA_SUFFIXES: ReadonlySet<string> = new Set([".csv", ".tsv", ".parquet", ".json", ".jsonl", ".xlsx", ".xls"]);
@@ -34,10 +35,10 @@ export type ImportState = "new" | "changed" | "imported" | "none";
 
 type RegistryEntry = { readonly size?: number; readonly mtime_ns?: number; readonly tables?: readonly string[] };
 
-/** 读取 compute 写的 `.zhixi/registry.json`（导入过哪些文件、当时多大）。坏了就当空。 */
+/** 读取 compute 写的 `.datawhisper/registry.json`（导入过哪些文件、当时多大）。坏了就当空。 */
 function readRegistry(workdir: string): Record<string, RegistryEntry> {
   try {
-    const raw = JSON.parse(readFileSync(join(workdir, ".zhixi", "registry.json"), "utf8"));
+    const raw = JSON.parse(readFileSync(metaPath(workdir, "registry.json"), "utf8"));
     return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, RegistryEntry>) : {};
   } catch {
     return {};

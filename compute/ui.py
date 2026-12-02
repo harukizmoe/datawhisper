@@ -238,7 +238,7 @@ def _chart_size_preset(chart_dir: str, chart_id: str) -> str:
 def workspace_sync(ctx: MethodContext, registry: SourceRegistry, params: dict) -> dict:
     """``workspace.sync {workspace_id, workdir, source_id?, name?}``：把挂载的
     Workspace 中新增或有变化的数据文件导入其持久化 DuckDB
-    （``<workdir>/.zhixi/workspace.duckdb``）；sha256 未变的文件直接复用。
+    （``<workdir>/.datawhisper/workspace.duckdb``）；sha256 未变的文件直接复用。
 
     若以 ``source_id`` 打开（即该 Workspace 数据库，由更早一次 sync 的 descriptor
     打开），导入就在该 source 上进行，并丢弃其缓存的 schema；否则只为导入而打开

@@ -318,8 +318,8 @@ beforeAll(async () => {
     python: PYTHON,
     cwd: REPO,
     env: {
-      BAA_DATA_DIR: dataRoot,
-      BAA_SKIP_DEPENDENCY_CHECK: "1",
+      DATAWHISPER_DATA_DIR: dataRoot,
+      DATAWHISPER_SKIP_DEPENDENCY_CHECK: "1",
       PYTHONHASHSEED: "0",
       TZ: "UTC",
     },

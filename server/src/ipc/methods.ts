@@ -172,7 +172,7 @@ export function createMethods(deps: MethodDeps): Record<string, RpcMethod> {
     ...(deps.workflowMethods ?? {}),
     ...(deps.mcp === undefined ? {} : mcpMethods(deps.mcp)),
     // 会话库/知识库/记忆/技能/hooks/仪表盘：compute 侧的数据根必须与这里一致，
-    // 因此共用 `dataDir`（service.ts 给 compute 子进程设的 `BAA_DATA_DIR` 也是它）。
+    // 因此共用 `dataDir`（service.ts 给 compute 子进程设的 `DATAWHISPER_DATA_DIR` 也是它）。
     ...libraryMethods({ harness, context, conversations, compute, dataDir: deps.dataDir }),
 
     /** 桌面端的界面语言：之后服务与 compute 里面向用户、面向模型的文案都按它输出（见 `i18n.ts`）。 */

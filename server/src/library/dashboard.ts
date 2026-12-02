@@ -3,7 +3,7 @@
  *
  * 路径与旧 `api/dashboard.py` / `compute/dashboard.py` 一致：
  * `<dataRoot>/outputs/Dashboard/<清洗后的 id>.json`。`dataRoot` 必须是 compute worker 的
- * `BAA_DATA_DIR`（集成时由 `service.ts` 传入），否则 Bun 写的文件 Python 读不到。
+ * `DATAWHISPER_DATA_DIR`（集成时由 `service.ts` 传入），否则 Bun 写的文件 Python 读不到。
  *
  * `refresh` 与 `exportHtml` 仍由 compute 执行（它持有 source registry、chart store 与渲染器）；
  * 这里只做参数翻译，并在导出结果上做一次自包含清洗：去掉外链脚本/样式/图片，插入 CSP，

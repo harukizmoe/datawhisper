@@ -141,7 +141,7 @@ export function createWebTools(deps: AppToolDeps): AppTool[] {
           const maxChars = Math.max(1000, Math.min(Math.trunc(args.max_chars ?? 12_000) || 12_000, 30_000));
           const response = await fetchImpl(parsed.toString(), {
             headers: {
-              "User-Agent": "BusinessAnalyticsAgent/1.0 (+hooks-auto-config)",
+              "User-Agent": "DataWhisper/1.0 (+hooks-auto-config)",
               Accept: "text/html,application/json,text/plain,*/*;q=0.8",
             },
             signal: AbortSignal.timeout(20_000),

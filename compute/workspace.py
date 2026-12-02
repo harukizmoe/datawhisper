@@ -1,6 +1,6 @@
 """Workspace 数据文件 -> Workspace 的持久化 DuckDB。
 
-挂载的 Workspace 把表存放在 ``<workdir>/.zhixi/workspace.duckdb``。旁边的
+挂载的 Workspace 把表存放在 ``<workdir>/.datawhisper/workspace.duckdb``。旁边的
 ``registry.json`` 记录每个已导入文件的 sha256，因此未变化的文件不会再次解析
 （大 Excel 秒开），重启后表也依然存在。``workspace.sync`` RPC 方法与旧的
 mount 路由共用此模块。

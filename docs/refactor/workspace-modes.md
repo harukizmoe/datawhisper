@@ -9,7 +9,7 @@
 ## 现状（读代码所得）
 
 - 工作区只是会话里的一个附件：`SourceDoc.workspaces[]`，一个会话同时只挂一个，入口是数据面板「工作区」页签。
-- 挂载 = `workspace.sync` 把目录里的 csv/xlsx 导进 `<目录>/.zhixi/workspace.duckdb`，登记成 `workspace_persistent` 来源。同一目录在每个会话里各挂一次、各同步一次。
+- 挂载 = `workspace.sync` 把目录里的 csv/xlsx 导进 `<目录>/.datawhisper/workspace.duckdb`，登记成 `workspace_persistent` 来源。同一目录在每个会话里各挂一次、各同步一次。
 - `TurnState.hasWorkspace` 决定 9 个 `workspace_*` 文件工具和工作区提示规则是否暴露。
 - server 给 compute 的上下文没有 `workspace_id` / `workspace_root`，所以导出落点和 SQL 读取白名单都不跟随工作区（Python 侧已能接收，见 `2180b27`）。
 - `conversation.create` 没有范围参数；用户看不出当前对话在什么范围里。
@@ -26,10 +26,10 @@
 |---|---|---|
 | 数据来源 | 上传、连接（仅本对话可见） | 同左，另加工作区共享来源（本工作区所有对话可见） |
 | `workspace_*` 文件工具 | 不暴露 | 暴露；改动类工具受对话的权限模式约束 |
-| SQL `read_csv` 白名单 | uploads、Information | 另加工作区目录及其 `artifacts`、`.baa_cache`、`.zhixi` |
+| SQL `read_csv` 白名单 | uploads、Information | 另加工作区目录及其 `artifacts`、`.datawhisper_cache`、`.datawhisper` |
 | 导出文件落点 | `<dataDir>/outputs/exports` | `<目录>/artifacts/` |
 | 附加说明 | 无 | 工作区说明（instructions）并入系统提示 |
-| 知识库 | 用户级 | 用户级，另加 `<目录>/.zhixi/knowledge`（Python 侧已支持） |
+| 知识库 | 用户级 | 用户级，另加 `<目录>/.datawhisper/knowledge`（Python 侧已支持） |
 
 两种范围都支持连接 SQL（数据库、Google Sheets、飞书、HTTP 来源）。差别只是工作区多出上表那几项，不是能力开关。
 
@@ -78,7 +78,7 @@
 - 侧栏顶部：「New chat」「New workspace」。会话按组显示：每个工作区一组（组头有「新建对话」），其余归「Chats」。
 - 输入区上方的范围标签：`Chat` 或 `sales-2026`。点开菜单：普通聊天可「Move to workspace…」；工作区对话显示工作区信息与「Open settings」。权限模式芯片在输入区底栏，只在工作区对话里出现。
 - 「New workspace」对话框：文件夹选择、名称、说明（多行）。
-- 工作区设置页（S4）：名称、说明、共享来源、刷新、移除。移除只删注册和缓存的 `.zhixi`，不动用户文件，需二次确认。
+- 工作区设置页（S4）：名称、说明、共享来源、刷新、移除。移除只删注册和缓存的 `.datawhisper`，不动用户文件，需二次确认。
 - 界面文案英文，中文只放 `i18n.go`。
 
 ### 工作区文件树（参照 Tern 的文件面板）
@@ -91,7 +91,7 @@
 - 页签图标：Files（树）、Changes（`±`，列出尚未导入或自上次导入后变化的数据文件，一键导入）。Tern 的第三个页签（git 分支）不做。
 - 树：每行 = 展开箭头、类型图标、名称、右侧徽标。目录在前文件在后，各自按名称不区分大小写排序。
 - 单子目录链折叠成一行，如 `docs / refactor`、`outputs / charts`。
-- 隐藏目录和已知的大目录（`.git`、`.venv`、`node_modules`、`__pycache__`、`artifacts`、`.zhixi`、`.baa_cache`）灰显，默认折叠。命中敏感黑名单的文件（`.env`、`.ssh`、密钥证书）不显示。
+- 隐藏目录和已知的大目录（`.git`、`.venv`、`node_modules`、`__pycache__`、`artifacts`、`.datawhisper`、`.datawhisper_cache`）灰显，默认折叠。命中敏感黑名单的文件（`.env`、`.ssh`、密钥证书）不显示。
 - 空目录右侧标 `Empty`。
 - 底栏：同步状态，如 `Synced 3 min ago · 12 tables · 2 new`。
 

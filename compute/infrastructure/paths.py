@@ -1,7 +1,7 @@
 """Canonical read-only resource and writable runtime-data paths.
 
 Source checkouts keep the historical project-root layout. Frozen desktop
-builds and explicit ``BAA_DATA_DIR`` runs use an OS user-data directory, so
+builds and explicit ``DATAWHISPER_DATA_DIR`` runs use an OS user-data directory, so
 the application never writes into Program Files or a macOS ``.app`` bundle.
 This module never copies or migrates legacy data.
 """
@@ -14,7 +14,21 @@ import tempfile
 from pathlib import Path
 
 
-APP_DIR_NAME = "BusinessAnalyticsAgent"
+APP_DIR_NAME = "DataWhisper"
+LEGACY_APP_DIR_NAME = "BusinessAnalyticsAgent"
+LEGACY_WORKSPACE_DIRS = ((".zhixi", ".datawhisper"), (".baa_cache", ".datawhisper_cache"))
+
+
+def migrate_workspace_dirs(workdir) -> None:
+    """把旧版本写在用户工作区里的隐藏目录改成新名字，只在本机、只做一次。"""
+    root = Path(workdir)
+    for legacy, current in LEGACY_WORKSPACE_DIRS:
+        old, new = root / legacy, root / current
+        if old.is_dir() and not new.exists():
+            try:
+                old.rename(new)
+            except OSError:
+                pass
 
 
 class PersistentAccountStorageError(RuntimeError):
@@ -41,7 +55,7 @@ def is_frozen() -> bool:
 
 
 def resource_root() -> Path:
-    override = _absolute_override("BAA_RESOURCE_DIR")
+    override = _absolute_override("DATAWHISPER_RESOURCE_DIR")
     if override is not None:
         return override
     bundle_root = getattr(sys, "_MEIPASS", None)
@@ -50,7 +64,7 @@ def resource_root() -> Path:
 
 def uses_external_data_root() -> bool:
     return bool(
-        os.environ.get("BAA_DATA_DIR")
+        os.environ.get("DATAWHISPER_DATA_DIR")
         or os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
         or os.environ.get("VERCEL")
         or is_frozen()
@@ -58,7 +72,7 @@ def uses_external_data_root() -> bool:
 
 
 def data_root() -> Path:
-    override = _absolute_override("BAA_DATA_DIR")
+    override = _absolute_override("DATAWHISPER_DATA_DIR")
     if override is not None:
         return override
     railway_volume = _absolute_override("RAILWAY_VOLUME_MOUNT_PATH")
@@ -74,7 +88,14 @@ def data_root() -> Path:
         base = Path.home() / "Library" / "Application Support"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return (base / APP_DIR_NAME).resolve(strict=False)
+    target = (base / APP_DIR_NAME).resolve(strict=False)
+    legacy = base / LEGACY_APP_DIR_NAME
+    if not target.exists() and legacy.is_dir():
+        try:
+            legacy.rename(target)
+        except OSError:
+            pass
+    return target
 
 
 def resource_path(*parts: str | os.PathLike[str]) -> Path:
@@ -99,7 +120,7 @@ def account_data_root() -> Path:
     after a redeploy.
 
     Local and packaged applications retain the established ``data_root``
-    behaviour.  This function intentionally does not honour ``BAA_DATA_DIR``
+    behaviour.  This function intentionally does not honour ``DATAWHISPER_DATA_DIR``
     in managed mode: the account ledger must live on the platform Volume.
     """
     if not is_cloud_managed_runtime():
@@ -155,7 +176,7 @@ def account_storage_ready() -> bool:
 
 def transient_data_root() -> Path:
     """Non-persistent runtime root for managed-Web user content."""
-    override = _absolute_override("BAA_TRANSIENT_DATA_DIR")
+    override = _absolute_override("DATAWHISPER_TRANSIENT_DATA_DIR")
     if override is not None:
         return override
     return (Path(tempfile.gettempdir()) / f"{APP_DIR_NAME}-runtime").resolve(strict=False)
@@ -174,7 +195,7 @@ def content_data_root() -> Path:
             pass
         else:
             raise ValueError(
-                "BAA_TRANSIENT_DATA_DIR must not be inside RAILWAY_VOLUME_MOUNT_PATH"
+                "DATAWHISPER_TRANSIENT_DATA_DIR must not be inside RAILWAY_VOLUME_MOUNT_PATH"
             )
     return transient
 

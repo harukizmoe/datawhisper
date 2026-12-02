@@ -19,7 +19,7 @@ class SqlPathAuthorizationTest(unittest.TestCase):
             workdir = Path(tmp).resolve()
             roots = sql_path_authorization("ws1", str(workdir)).allowed_roots
             self.assertEqual(roots[0], workdir)
-            for name in ("artifacts", ".baa_cache", ".zhixi"):
+            for name in ("artifacts", ".datawhisper_cache", ".datawhisper"):
                 self.assertIn(workdir / name, roots)
 
 

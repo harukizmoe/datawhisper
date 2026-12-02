@@ -491,7 +491,7 @@ describe("飞书机器人与入站回合", () => {
       .filter((body) => body?.type === "interactive")
       .at(-1);
     expect(markdown).toBeDefined();
-    expect(JSON.parse(markdown!.content).elements[0].content).toBe(`**🤖 智析 Agent**\n${ANSWER}`);
+    expect(JSON.parse(markdown!.content).elements[0].content).toBe(`**🤖 DataWhisper Agent**\n${ANSWER}`);
     expect(messages().length).toBe(before + 1);
 
     // 同一 event_id 重投：不再跑一轮，也不再发消息。用一段安静的观察窗口断言「没有发生」，

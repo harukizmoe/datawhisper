@@ -56,7 +56,7 @@ def bge_model_dir() -> Path:
     """返回预期存放 BGE 模型文件的 snapshot 目录。"""
     cache = Path(
         os.environ.get("LOCALAPPDATA", os.path.expanduser("~"))
-    ) / "baa_models" / "models--BAAI--bge-small-zh-v1.5" / "snapshots"
+    ) / "models" / "models--BAAI--bge-small-zh-v1.5" / "snapshots"
     if cache.exists():
         dirs = [d for d in cache.iterdir() if d.is_dir()]
         if dirs:

@@ -84,9 +84,9 @@ class UiTestBase(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix="dw-compute-ui-"))
         cls.data_root = cls.tmp / "data"
         cls.data_root.mkdir()
-        env = {k: v for k, v in worker_env(cls.data_root).items() if not k.startswith("BAA_CLOUD_EMBED_")}
+        env = {k: v for k, v in worker_env(cls.data_root).items() if not k.startswith("DATAWHISPER_CLOUD_EMBED_")}
         # Hash embedding：没有模型文件，也不联网。
-        env.update({"BAA_EMBED_MODE": "hash", **cls.worker_env_extra})
+        env.update({"DATAWHISPER_EMBED_MODE": "hash", **cls.worker_env_extra})
         cls.client = Client(env, cls.tmp / "worker.log")
         cls._ids = itertools.count(1)
 
@@ -162,7 +162,7 @@ def write_csv(path: Path, rows: int) -> None:
 
 class UploadTest(UiTestBase):
     # baseline.xlsx（18 KB）仍走直接路径，而生成的工作簿不会。
-    worker_env_extra = {"BAA_EXCEL_JOB_THRESHOLD": "100000"}
+    worker_env_extra = {"DATAWHISPER_EXCEL_JOB_THRESHOLD": "100000"}
     SHEETS, ROWS = 4, 15_000
 
     @classmethod
@@ -409,7 +409,7 @@ class DashboardTest(UiTestBase):
 
 class WorkspaceSyncTest(UiTestBase):
     # 超过 5 KB 的 CSV 通过内联 job 导入，更小的直接导入。
-    worker_env_extra = {"BAA_CSV_JOB_THRESHOLD": "5000"}
+    worker_env_extra = {"DATAWHISPER_CSV_JOB_THRESHOLD": "5000"}
 
     def workdir(self) -> Path:
         path = self.fresh_dir() / "项目"
@@ -444,7 +444,7 @@ class WorkspaceSyncTest(UiTestBase):
         resp = self.client.wait(rid)
         self.assertIn("result", resp, resp.get("error"))
         first = resp["result"]
-        db_path = workdir.resolve() / ".zhixi" / "workspace.duckdb"
+        db_path = workdir.resolve() / ".datawhisper" / "workspace.duckdb"
         self.assertEqual(first["descriptor"], {"kind": "workspace_persistent", "db_path": str(db_path), "name": "项目"})
         self.assertEqual({a["source_name"]: a["tables"] for a in first["added"]}, {
             "baseline.xlsx": ["sales", "stores"], "orders.csv": ["orders"], "shops.csv": ["shops"]})

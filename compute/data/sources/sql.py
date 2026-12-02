@@ -46,8 +46,8 @@ def _analysis_prefix() -> str:
 # Maximum rows to pull from a remote table into DuckDB in one shot.
 # Tables larger than this are flagged as "large" and queries against them are
 # routed directly to the remote DB (no full-table pull).
-# Override via env var: BAA_LAZY_LOAD_LIMIT=200000
-_LAZY_LOAD_ROW_LIMIT = int(os.getenv("BAA_LAZY_LOAD_LIMIT", "500000"))
+# Override via env var: DATAWHISPER_LAZY_LOAD_LIMIT=200000
+_LAZY_LOAD_ROW_LIMIT = int(os.getenv("DATAWHISPER_LAZY_LOAD_LIMIT", "500000"))
 
 
 class SQLDataSource(DataSource):
