@@ -24,6 +24,8 @@ dist/
 *.spec
 *.egg-info/
 .eggs/
+# go test -c 生成的测试二进制（如 desktop/app.test，体积几十 MB）。
+*.test
 
 # 随包的可执行文件由 scripts/build/*.sh 生成，不入库（每个约 100 MB）。
 desktop/resources/*/bin/

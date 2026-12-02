@@ -562,7 +562,7 @@ func (f *fakeService) serve(in io.Reader, out io.Writer) {
 }
 
 // newTestApp 返回一个 app，它的更新在测试 pump 时才运行；它的订阅随测试结束而结束。
-func newTestApp(t *testing.T, q *uiQueue) *app {
+func newTestApp(t testing.TB, q *uiQueue) *app {
 	a := &app{post: q.post, logPath: "/data/logs/service.log", version: "0.1.0"}
 	// 测试不读本机字体：没有已安装字体时一律回退到系统字体，结果与机器无关。
 	a.theme.fontFamily = func() []ui.FontFamily { return nil }

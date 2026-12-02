@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ConversationId } from "@earendil-works/pi-durable";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context";
-import { canvasFromTemplate, type CanvasNode, type CanvasRecord } from "../src/tools/app/canvas/document.ts";
+import { canvasFromTemplate, type CanvasEdge, type CanvasNode, type CanvasRecord } from "../src/tools/app/canvas/document.ts";
 import { CanvasOpError, applyCanvasOps } from "../src/tools/app/canvas/ops.ts";
 import { createConversationDocs } from "../src/tools/app/docs.ts";
 import { loadConfig } from "../src/config.ts";
@@ -164,3 +164,22 @@ test("canvas.apply 使用 baseRevision，过期提交返回 canvas_conflict", as
     rmSync(dir, { recursive: true, force: true });
   }
 }, 30_000);
+
+test("500 节点/500 连线的自动布局在交互预算内完成", () => {
+  const nodes: CanvasNode[] = Array.from({ length: 500 }, (_, i) => ({
+    id: `n${i}`, kind: "rect" as const, x: 0, y: 0, w: 120, h: 60, text: "", parent: "",
+    pinned: false, fontSize: 14, style: { fill: "default", border: "default", text: "default" },
+  }));
+  const edges: CanvasEdge[] = Array.from({ length: 500 }, (_, i) => ({
+    id: `e${i}`, from: `n${i % 500}`, to: `n${(i * 7 + 13) % 500}`, route: "straight" as const,
+    arrow: "end" as const, dashed: false, label: "", style: { fill: "default", border: "default", text: "default" },
+  }));
+  const canvas = record();
+  canvas.title = "perf";
+  canvas.nodes = nodes;
+  canvas.edges = edges;
+  const start = performance.now();
+  const out = applyCanvasOps(canvas, [{ op: "relayout" }], NOW).canvas;
+  expect(performance.now() - start).toBeLessThan(250);
+  expect(out.nodes).toHaveLength(500);
+});

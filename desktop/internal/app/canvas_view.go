@@ -223,10 +223,10 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 				body.Draw(func(p *ui.Painter, r ui.Rect) {
 					geom := canvasGeometry(r, canvas, 24)
 					if a.cv.canvasDrag != nil && a.cv.canvasGeom.ok {
-						geom = a.cv.canvasGeom
+						geom = a.cv.canvasGeom.withNodes(canvas)
 					}
 					a.cv.canvasGeom = geom
-					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel, a.cv.canvasEdgeSel, highlight)
+					drawCanvasScene(p, canvas, t, geom, a.cv.canvasSel, a.cv.canvasEdgeSel, highlight, a.cv.canvasDrag != nil)
 					if a.cv.canvasMarquee != nil {
 						p.Fill(*a.cv.canvasMarquee, t.Accent.Alpha(0.08), 0)
 						p.Stroke(*a.cv.canvasMarquee, t.Accent, 0, 1)
@@ -252,11 +252,11 @@ func (a *app) canvasModal(c *ui.Context, t *ui.Theme) {
 
 // drawCanvas 把文档按内容边界等比缩放后画进 r（缩略图用）。
 func drawCanvas(p *ui.Painter, r ui.Rect, canvas conversation.Canvas, t *ui.Theme, padding float32) {
-	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil, "", nil)
+	drawCanvasScene(p, canvas, t, canvasGeometry(r, canvas, padding), nil, "", nil, false)
 }
 
 // drawCanvasScene 用给定的几何画连线与节点；选中框与手柄单独画在最上层。
-func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool, selectedEdge string, highlight map[string]bool) {
+func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g canvasGeom, selected map[string]bool, selectedEdge string, highlight map[string]bool, fast bool) {
 	if !g.ok {
 		return
 	}
@@ -264,13 +264,70 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 	for _, node := range canvas.Nodes {
 		byID[node.ID] = node
 	}
-	// 先画连线，节点覆盖在端点上。
-	for _, edge := range canvas.Edges {
-		drawCanvasEdge(p, edge, g, t, edge.ID == selectedEdge || highlight[edge.ID])
+	// 先画连线，节点覆盖在端点上。拖动时把同色实线合并成一条路径，减少光栅化调用。
+	if fast {
+		var lines, arrows ui.Path
+		for _, edge := range canvas.Edges {
+			if edge.ID == selectedEdge || highlight[edge.ID] || edge.Dashed || edge.Label != "" || edge.Style.Border != "" && edge.Style.Border != "default" {
+				drawCanvasEdge(p, edge, g, t, false)
+				continue
+			}
+			points := edgePoints(edge, g)
+			if len(points) < 2 {
+				continue
+			}
+			lines.MoveTo(points[0].X, points[0].Y)
+			for _, point := range points[1:] {
+				lines.LineTo(point.X, point.Y)
+			}
+			if edge.Arrow == "end" || edge.Arrow == "both" {
+				appendArrow(&arrows, points[len(points)-2], points[len(points)-1])
+			}
+			if edge.Arrow == "both" {
+				appendArrow(&arrows, points[1], points[0])
+			}
+		}
+		p.StrokePath(&lines, 1.4, t.TextMuted)
+		p.FillPath(&arrows, t.TextMuted)
+	} else {
+		for _, edge := range canvas.Edges {
+			drawCanvasEdge(p, edge, g, t, edge.ID == selectedEdge || highlight[edge.ID])
+		}
+	}
+	type rectKey struct {
+		fill, border ui.Color
+	}
+	type rectGroup struct {
+		fill, border ui.Color
+		path         ui.Path
+	}
+	groups := map[rectKey]*rectGroup{}
+	batched := map[string]bool{}
+	if fast {
+		for _, node := range canvas.Nodes {
+			rect, ok := g.nodeRects[node.ID]
+			if !ok || rect.W < 2 || rect.H < 2 || node.Kind != "rect" || highlight[node.ID] {
+				continue
+			}
+			fill, border := canvasColors(node.Style, t)
+			key := rectKey{fill: fill, border: border}
+			group := groups[key]
+			if group == nil {
+				group = &rectGroup{fill: fill, border: border}
+				groups[key] = group
+			}
+			path := &group.path
+			path.MoveTo(rect.X, rect.Y).LineTo(rect.X+rect.W, rect.Y).LineTo(rect.X+rect.W, rect.Y+rect.H).LineTo(rect.X, rect.Y+rect.H).Close()
+			batched[node.ID] = true
+		}
+		for _, group := range groups {
+			p.FillPath(&group.path, group.fill)
+			p.StrokePath(&group.path, 1, group.border)
+		}
 	}
 	for _, node := range canvas.Nodes {
 		rect, ok := g.nodeRects[node.ID]
-		if !ok || rect.W < 2 || rect.H < 2 {
+		if !ok || rect.W < 2 || rect.H < 2 || batched[node.ID] {
 			continue
 		}
 		fill, border := canvasColors(node.Style, t)
@@ -294,13 +351,23 @@ func drawCanvasScene(p *ui.Painter, canvas conversation.Canvas, t *ui.Theme, g c
 		if highlight[node.ID] {
 			p.Stroke(rect, t.Accent, radiusCard*g.scale, 3)
 		}
-		if node.Text != "" && g.scale > 0.35 {
+		if node.Text != "" && g.scale > 0.5 {
 			drawCanvasNodeText(p, rect, node, g.scale, t)
+		}
+	}
+	if fast && g.scale > 0.5 {
+		for _, node := range canvas.Nodes {
+			if !batched[node.ID] {
+				continue
+			}
+			if rect, ok := g.nodeRects[node.ID]; ok && node.Text != "" {
+				drawCanvasNodeText(p, rect, node, g.scale, t)
+			}
 		}
 	}
 	// 连接点画在节点与选中框上层，方便从任意节点起笔。
 	for _, node := range canvas.Nodes {
-		if rect, ok := g.nodeRects[node.ID]; ok && (selected[node.ID] || len(selected) == 0) {
+		if rect, ok := g.nodeRects[node.ID]; ok && selected[node.ID] {
 			for _, port := range portRects(rect) {
 				p.Fill(port, t.Background, port.W/2)
 				p.Stroke(port, t.Accent, port.W/2, 1)

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -113,6 +114,31 @@ func TestCanvasDragMovesAndPersistsNode(t *testing.T) {
 	q.pump(t, tt, "canvas reload", func() bool { return a.cv.canvases["cv_1"].Revision == 3 })
 	if a.cv.canvases["cv_1"].Nodes[0].X != node.X {
 		t.Fatalf("reloaded x %v, want %v", a.cv.canvases["cv_1"].Nodes[0].X, node.X)
+	}
+}
+
+// 拖动时冻结缩放与原点，但节点矩形要按当前坐标重算；否则画面上被拖的节点不动。
+func TestCanvasDragPreviewMovesNodeUnderFrozenScale(t *testing.T) {
+	canvas := conversation.Canvas{
+		Nodes: []conversation.CanvasNode{
+			{ID: "a", Kind: "rect", X: 40, Y: 40, W: 160, H: 80, Text: "A"},
+			{ID: "b", Kind: "rect", X: 320, Y: 40, W: 160, H: 80, Text: "B"},
+		},
+	}
+	before := canvasGeometry(ui.Rect{X: 0, Y: 0, W: 800, H: 600}, canvas, 24)
+	moved := canvas
+	moved.Nodes = append([]conversation.CanvasNode(nil), canvas.Nodes...)
+	moved.Nodes[0].X += 100
+	after := before.withNodes(moved)
+	want := before.nodeRects["a"].X + 100*before.scale
+	if got := after.nodeRects["a"].X; got != want {
+		t.Fatalf("dragged node x = %v, want %v", got, want)
+	}
+	if got, want := after.nodeRects["b"], before.nodeRects["b"]; math.Abs(float64(got.X-want.X)) > 0.001 || math.Abs(float64(got.Y-want.Y)) > 0.001 {
+		t.Fatalf("untouched node moved: %v -> %v", want, got)
+	}
+	if after.scale != before.scale {
+		t.Fatalf("drag changed scale: %v -> %v", before.scale, after.scale)
 	}
 }
 
