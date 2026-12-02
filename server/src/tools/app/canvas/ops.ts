@@ -21,7 +21,8 @@ export type CanvasOp =
   | { op: "delete_node"; id?: unknown }
   | { op: "add_edge"; edge?: unknown }
   | { op: "update_edge"; id?: unknown; patch?: unknown }
-  | { op: "delete_edge"; id?: unknown };
+  | { op: "delete_edge"; id?: unknown }
+  | { op: "relayout"; ids?: unknown };
 
 export class CanvasOpError extends Error {
   constructor(readonly index: number, message: string) {
@@ -70,6 +71,87 @@ function edgeById(canvas: CanvasRecord, id: string, index: number): CanvasEdge {
   const edge = canvas.edges.find((item) => item.id === id);
   if (edge === undefined) throw new CanvasOpError(index, `edge not found: ${id}`);
   return edge;
+}
+
+// relayoutNodes 是确定性的分层布局：有向边做最长路径分层，孤立顶层节点用网格排。
+// 子节点跟随被移动的容器；pinned 节点保持原位。
+function relayoutNodes(canvas: CanvasRecord, ids?: readonly string[]): string[] {
+  const chosen = new Set(ids ?? canvas.nodes.map((node) => node.id));
+  const nodes = canvas.nodes.filter((node) => chosen.has(node.id));
+  if (nodes.length === 0) return [];
+  const top = nodes.filter((node) => node.parent === "" || !chosen.has(node.parent));
+  if (top.length === 0) return [];
+  const byId = new Map(top.map((node) => [node.id, node]));
+  const incoming = new Map<string, string[]>();
+  for (const node of top) incoming.set(node.id, []);
+  const connected = new Set<string>();
+  for (const edge of canvas.edges) {
+    if (byId.has(edge.from) && byId.has(edge.to) && edge.from !== edge.to) {
+      incoming.get(edge.to)!.push(edge.from);
+      connected.add(edge.from);
+      connected.add(edge.to);
+    }
+  }
+  const layer = new Map<string, number>();
+  const visiting = new Set<string>();
+  const depth = (id: string): number => {
+    if (layer.has(id)) return layer.get(id)!;
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const parents = incoming.get(id) ?? [];
+    const value = parents.length === 0 ? 0 : Math.max(...parents.map((parent) => depth(parent) + 1));
+    visiting.delete(id);
+    layer.set(id, value);
+    return value;
+  };
+  for (const node of top) if (connected.has(node.id)) depth(node.id);
+  const columns = new Map<number, CanvasNode[]>();
+  for (const node of top) {
+    if (!connected.has(node.id)) continue;
+    const key = layer.get(node.id) ?? 0;
+    if (!columns.has(key)) columns.set(key, []);
+    columns.get(key)!.push(node);
+  }
+  const changed: string[] = [];
+  const move = (node: CanvasNode, x: number, y: number): void => {
+    if (node.pinned || (node.x === x && node.y === y)) return;
+    const dx = x - node.x;
+    const dy = y - node.y;
+    node.x = x;
+    node.y = y;
+    changed.push(node.id);
+    if (node.kind === "container") {
+      // 容器移动时子树整体跟随；pinned 子节点保持原位。
+      const byParent = new Map<string, CanvasNode[]>();
+      for (const item of canvas.nodes) {
+        if (item.parent === "") continue;
+        if (!byParent.has(item.parent)) byParent.set(item.parent, []);
+        byParent.get(item.parent)!.push(item);
+      }
+      const queue = [node.id];
+      while (queue.length > 0) {
+        const parent = queue.shift()!;
+        for (const child of byParent.get(parent) ?? []) {
+          queue.push(child.id);
+          if (child.pinned) continue;
+          child.x += dx;
+          child.y += dy;
+          changed.push(child.id);
+        }
+      }
+    }
+  };
+  let maxColumn = -1;
+  for (const [column, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
+    maxColumn = Math.max(maxColumn, column);
+    list.sort((a, b) => (a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+    list.forEach((node, row) => move(node, 40 + column * 220, 40 + row * 120));
+  }
+  const isolated = top.filter((node) => !connected.has(node.id));
+  isolated.sort((a, b) => (a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+  const startX = 40 + (maxColumn + 1) * 220;
+  isolated.forEach((node, index) => move(node, startX + (index % 4) * 220, 40 + Math.floor(index / 4) * 120));
+  return changed;
 }
 
 function addUnique(list: string[], id: string): void {
@@ -160,6 +242,11 @@ export function applyCanvasOps(canvas: CanvasRecord, ops: readonly unknown[], no
           edgeById(draft, id, index);
           draft.edges = draft.edges.filter((edge) => edge.id !== id);
           addUnique(result.deletedEdgeIds, id);
+          break;
+        }
+        case "relayout": {
+          const ids = Array.isArray(op.ids) ? op.ids.filter((id): id is string => typeof id === "string") : undefined;
+          for (const id of relayoutNodes(draft, ids)) addUnique(result.changedNodeIds, id);
           break;
         }
         default:

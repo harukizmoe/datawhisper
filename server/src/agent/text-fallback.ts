@@ -8,7 +8,7 @@
  * 块会被忽略（一个无参数的调用不可能是模型的本意）。
  */
 
-const TEXT_FALLBACK_TOOL_NAMES: ReadonlySet<string> = new Set(["canvas_create", "canvas_get"]);
+const TEXT_FALLBACK_TOOL_NAMES: ReadonlySet<string> = new Set(["canvas_create", "canvas_get", "canvas_edit"]);
 
 const PARAM_TAG_RE = /<parameter\s+name\s*=\s*"([^"]+)"\s*>([\s\S]*?)<\/parameter>/gi;
 const TOOL_BLOCK_RE = /<([a-zA-Z_][a-zA-Z0-9_]*)\b[^>]*>([\s\S]*?)<\/\1>/gi;

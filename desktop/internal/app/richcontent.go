@@ -411,6 +411,7 @@ func (a *app) richModals(c *ui.Context) {
 	a.dashboardsModal(c, t)
 	a.fullChartModal(c, t)
 	a.canvasModal(c, t)
+	a.canvasDialog(c, t)
 	if !a.dash.open && !a.cv.fullOpen {
 		a.rich.ReleaseModal()
 	}

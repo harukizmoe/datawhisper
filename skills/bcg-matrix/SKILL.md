@@ -3,7 +3,7 @@ name: bcg-matrix
 description: 波士顿矩阵（BCG Matrix）分析，按市场增长率和相对市场份额将业务单元分为明星、问题、现金牛、瘦狗四类（portfolio 产品组合）
 icon: 📊
 tags: [mode-business, strategy, visualization]
-allowedTools: [canvas_create, canvas_get]
+allowedTools: [canvas_create, canvas_get, canvas_edit]
 ---
 # 波士顿矩阵分析
 
@@ -55,7 +55,7 @@ allowedTools: [canvas_create, canvas_get]
 
 如果内容需要更新：
 1. `canvas_get` — 取回当前文档与 revision
-2. 当前版本不提供局部编辑；按同一模板重新调用 `canvas_create` 生成新画布
+2. `canvas_edit` — 以该 revision 为 `base_revision`，批量提交 `update_node`/`add_node` 等操作；冲突时重新读取再重试
 
 ## 分析要点
 

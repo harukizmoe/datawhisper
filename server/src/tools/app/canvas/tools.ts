@@ -16,6 +16,7 @@ import {
   type AppToolDeps,
   type AppToolDetails,
 } from "../types.ts";
+import { CanvasOpError, applyCanvasOps } from "./ops.ts";
 import {
   CANVAS_LIMITS,
   canvasFromTemplate,
@@ -42,6 +43,7 @@ type CreateArgs = {
 };
 
 type GetArgs = { canvas_id?: unknown };
+type EditArgs = { canvas_id?: unknown; base_revision?: unknown; baseRevision?: unknown; ops?: unknown };
 
 function canvasRef(canvas: CanvasRecord): AppToolDetails {
   return {
@@ -224,5 +226,76 @@ export function createCanvasTools(deps: AppToolDeps): AppTool[] {
     },
   });
 
-  return [create, get];
+  const edit = makeAppTool<EditArgs>({
+    name: "canvas_edit",
+    description:
+      "Edit an existing canvas atomically. Pass canvas_id, base_revision from canvas_get, and ops "
+      + "(add_node/update_node/delete_node/add_edge/update_edge/delete_edge/relayout). "
+      + "A stale base_revision returns a conflict; call canvas_get and retry. Returns only ids, counts and changed ids.",
+    parameters: {
+      type: "object",
+      properties: {
+        canvas_id: { type: "string", description: "Canvas id from canvas_create/canvas_get." },
+        base_revision: { type: "integer", minimum: 1, description: "Revision returned by canvas_get." },
+        ops: { type: "array", items: { type: "object" }, description: "Atomic operation batch." },
+      },
+      required: ["canvas_id", "base_revision", "ops"],
+    },
+    replay: "unsafe",
+    async execute(args, api) {
+      try {
+        const canvasIdValue = typeof args.canvas_id === "string" ? args.canvas_id.trim() : "";
+        if (canvasIdValue === "") throw new Error("canvas_id is required");
+        const base = typeof args.base_revision === "number" ? args.base_revision : args.baseRevision;
+        if (typeof base !== "number" || !Number.isInteger(base) || base < 1) throw new Error("base_revision must be a positive integer");
+        if (!Array.isArray(args.ops)) throw new Error("ops must be an array");
+        const ops = args.ops;
+        const host = canvasHost(deps, api);
+        const result = await host.update((doc) => {
+          const index = doc.canvases.findIndex((item) => item.id === canvasIdValue);
+          if (index < 0) throw new Error(`canvas not found: ${canvasIdValue}`);
+          const current = doc.canvases[index]!;
+          if (current.revision !== base) {
+            throw new Error(`canvas revision conflict: current revision ${current.revision}; call canvas_get and retry`);
+          }
+          try {
+            const applied = applyCanvasOps(current, ops, now());
+            doc.canvases[index] = applied.canvas;
+            return applied;
+          } catch (error) {
+            if (error instanceof CanvasOpError) throw new Error(error.message);
+            throw error;
+          }
+        });
+        const canvas = result.canvas;
+        const details: AppToolDetails = {
+          ...canvasRef(canvas),
+          created_node_ids: result.createdNodeIds,
+          created_edge_ids: result.createdEdgeIds,
+          changed_node_ids: result.changedNodeIds,
+          changed_edge_ids: result.changedEdgeIds,
+          deleted_node_ids: result.deletedNodeIds,
+          deleted_edge_ids: result.deletedEdgeIds,
+        };
+        const text = JSON.stringify({
+          canvas_id: canvas.id,
+          title: canvas.title,
+          revision: canvas.revision,
+          node_count: canvas.nodes.length,
+          edge_count: canvas.edges.length,
+          created_node_ids: result.createdNodeIds,
+          created_edge_ids: result.createdEdgeIds,
+          changed_node_ids: result.changedNodeIds,
+          changed_edge_ids: result.changedEdgeIds,
+          deleted_node_ids: result.deletedNodeIds,
+          deleted_edge_ids: result.deletedEdgeIds,
+        });
+        return okResult("canvas_edit", text, details);
+      } catch (error) {
+        return failure("canvas_edit", error);
+      }
+    },
+  });
+
+  return [create, get, edit];
 }

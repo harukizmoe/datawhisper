@@ -115,7 +115,8 @@
     "icon": "📊",
     "allowed_tools": [
      "canvas_create",
-     "canvas_get"
+     "canvas_get",
+     "canvas_edit"
     ],
     "tags": [
      "mode-business",
@@ -137,8 +138,8 @@
      ],
      "display_name": "bcg-matrix"
     },
-    "prompt_sha256": "0aa3634c8dea8170f7ca3851010dae19a789dec5221fabe8eaba566ce4fa85a4",
-    "prompt_chars": 1127,
+    "prompt_sha256": "d6354ab7a1da1b5e5aeaaf6be59e8e55ab1c01f3bec85e2695a7a52cee5943b9",
+    "prompt_chars": 1174,
     "prompt_head": "# 波士顿矩阵分析\n\n使用 `canvas_create` 的 **content-fill 模式** 生成标准 2x2"
    },
    {
@@ -148,7 +149,8 @@
     "icon": "🗺",
     "allowed_tools": [
      "canvas_create",
-     "canvas_get"
+     "canvas_get",
+     "canvas_edit"
     ],
     "tags": [
      "mode-business",
@@ -168,8 +170,8 @@
      ],
      "display_name": "business-model-canvas"
     },
-    "prompt_sha256": "ff6fdf1d4612b3917fc2740d0f47688caabb1dd70275323c0236461de0c0144a",
-    "prompt_chars": 1763,
+    "prompt_sha256": "97954cfa0d452df5e29c0212e5a6ff85efdfe6991e6a823c1c463a3698438f98",
+    "prompt_chars": 1810,
     "prompt_head": "# 商业模式画布分析\n\n使用 `canvas_create` 的 **content-fill 模式** 生成标准 Os"
    },
    {
@@ -845,7 +847,8 @@
     "icon": "🔲",
     "allowed_tools": [
      "canvas_create",
-     "canvas_get"
+     "canvas_get",
+     "canvas_edit"
     ],
     "tags": [
      "mode-business",
@@ -950,7 +953,8 @@
     "icon": "💡",
     "allowed_tools": [
      "canvas_create",
-     "canvas_get"
+     "canvas_get",
+     "canvas_edit"
     ],
     "tags": [
      "mode-business",
@@ -970,8 +974,8 @@
      ],
      "display_name": "value-proposition"
     },
-    "prompt_sha256": "47413a8eb13f350f6b3604d91ea6116b5fce3f97667bed145e75bfafcd7b3efc",
-    "prompt_chars": 2414,
+    "prompt_sha256": "b4f86f94376d477ba5914816c34ec41345cfc7662a027a8b51f1edf23063bc48",
+    "prompt_chars": 2461,
     "prompt_head": "# Ad-Lib 价值主张速写\n\n使用 `canvas_create` 的 **content-fill 模式** 生成"
    },
    {
@@ -1111,22 +1115,22 @@
    {
     "name": "bcg-matrix",
     "request": "",
-    "sha256": "0aa3634c8dea8170f7ca3851010dae19a789dec5221fabe8eaba566ce4fa85a4"
+    "sha256": "d6354ab7a1da1b5e5aeaaf6be59e8e55ab1c01f3bec85e2695a7a52cee5943b9"
    },
    {
     "name": "bcg-matrix",
     "request": "按地区拆分销量",
-    "sha256": "a4bc077559f2afb0fa9d4b52c2860af5105e09a79a7094b86a3c23cade069069"
+    "sha256": "703c2f5d86239d715fc06e912339aeb1612f22e844af9bef01c3c56367363173"
    },
    {
     "name": "business-model-canvas",
     "request": "",
-    "sha256": "ff6fdf1d4612b3917fc2740d0f47688caabb1dd70275323c0236461de0c0144a"
+    "sha256": "97954cfa0d452df5e29c0212e5a6ff85efdfe6991e6a823c1c463a3698438f98"
    },
    {
     "name": "business-model-canvas",
     "request": "按地区拆分销量",
-    "sha256": "aecb599b67edc555367245f184026c4db71dfb0385410b2698da690140be03b9"
+    "sha256": "b9da7182b45b993b9b4cc00514ae241e7a133b22c1630f1e0911422206e2a7ea"
    },
    {
     "name": "chart",
@@ -1341,12 +1345,12 @@
    {
     "name": "value-proposition",
     "request": "",
-    "sha256": "47413a8eb13f350f6b3604d91ea6116b5fce3f97667bed145e75bfafcd7b3efc"
+    "sha256": "b4f86f94376d477ba5914816c34ec41345cfc7662a027a8b51f1edf23063bc48"
    },
    {
     "name": "value-proposition",
     "request": "按地区拆分销量",
-    "sha256": "fa45c8cd1b2970c9a61de4fe3937ffbe7f4b1a656c7a1ccc4ef588cc50c3deec"
+    "sha256": "ec8baa25292541ca2aa3dca4a224d71fddbd7473be70a9a2cac0244cd5240b23"
    },
    {
     "name": "var",
@@ -1402,6 +1406,7 @@
     "name": "bcg-matrix",
     "requested_tools": [
      "canvas_create",
+     "canvas_edit",
      "canvas_get"
     ]
    },
@@ -1409,6 +1414,7 @@
     "name": "business-model-canvas",
     "requested_tools": [
      "canvas_create",
+     "canvas_edit",
      "canvas_get"
     ]
    },
@@ -1584,6 +1590,7 @@
     "name": "swot-analysis",
     "requested_tools": [
      "canvas_create",
+     "canvas_edit",
      "canvas_get"
     ]
    },
@@ -1609,6 +1616,7 @@
     "name": "value-proposition",
     "requested_tools": [
      "canvas_create",
+     "canvas_edit",
      "canvas_get"
     ]
    },
@@ -8336,7 +8344,8 @@
   "workspace_move_file",
   "workspace_read_file",
   "workspace_status",
-  "workspace_write_file"
+  "workspace_write_file",
+  "canvas_edit"
  ],
  "activate": [
   {

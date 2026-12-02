@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ConversationId } from "@earendil-works/pi-durable";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context";
-import { canvasFromTemplate, type CanvasRecord } from "../src/tools/app/canvas/document.ts";
+import { canvasFromTemplate, type CanvasNode, type CanvasRecord } from "../src/tools/app/canvas/document.ts";
 import { CanvasOpError, applyCanvasOps } from "../src/tools/app/canvas/ops.ts";
 import { createConversationDocs } from "../src/tools/app/docs.ts";
 import { loadConfig } from "../src/config.ts";
@@ -42,6 +42,47 @@ test("拖动、缩放、文字、样式与字号在一次提交里生效", () =>
   expect(result.canvas.revision).toBe(2);
   expect(result.changedNodeIds).toEqual(["a"]);
   expect(canvas.nodes[0]!.x).toBe(20);
+});
+
+test("模板按旧版区域和内容槽位填值；没有匹配槽位时报错", () => {
+  const bmc = canvasFromTemplate("business_model_canvas", "", { key_partners: "Suppliers" });
+  expect(bmc.nodes.find((node) => node.id === "key_partners")?.text).toBe("Suppliers");
+  expect(bmc.nodes.find((node) => node.id === "customer_segments")?.text).not.toBe("");
+  expect(bmc.nodes.find((node) => node.id === "key_partners")?.x).toBe(20);
+  expect(bmc.nodes.find((node) => node.id === "revenue_streams")?.w).toBe(450);
+
+  const vp = canvasFromTemplate("value_proposition", "", { product_service: "Platform" });
+  expect(vp.nodes.map((node) => node.id)).toEqual([
+    "product_service", "customer_segments", "customer_jobs", "pain_relievers", "gain_creators", "competitors",
+  ]);
+  expect(vp.nodes.find((node) => node.id === "competitors")?.x).toBe(540);
+
+  expect(() => canvasFromTemplate("bcg_matrix", "", { unknown: "x" })).toThrow("no content slots matched template bcg_matrix");
+});
+
+test("relayout 确定、孤立节点走网格、pinned 保持、容器子树跟随", () => {
+  const canvas = record();
+  canvas.nodes[1]!.pinned = true;
+  canvas.edges.push({
+    id: "e", from: "a", to: "b", route: "straight", arrow: "end", dashed: false, label: "",
+    style: { fill: "default", border: "default", text: "default" },
+  });
+  const once = applyCanvasOps(canvas, [{ op: "relayout" }], NOW).canvas;
+  const twice = applyCanvasOps(canvas, [{ op: "relayout" }], new Date(NOW.getTime() + 1000)).canvas;
+  expect(once.nodes).toEqual(twice.nodes);
+  const byID = Object.fromEntries(once.nodes.map((node) => [node.id, node]));
+  expect(byID.a!.x).toBe(40);
+  expect(byID.b!.x).toBe(220); // pinned，保持原位
+  expect(byID.box!.x).toBe(480); // 孤立节点网格；box 在原测试数据里也是孤立容器
+  expect(once.nodes.every((node) => node.w === 120 || node.id === "box")).toBe(true);
+
+  const withChild = record();
+  withChild.nodes[0]!.parent = "box";
+  const moved = applyCanvasOps(withChild, [{ op: "relayout" }], NOW).canvas;
+  const box = moved.nodes.find((node) => node.id === "box")!;
+  const child = moved.nodes.find((node) => node.id === "a")!;
+  expect(child.x - 20).toBe(box.x);
+  expect(child.y - 20).toBe(box.y);
 });
 
 test("新增节点与连线同批执行，一次 revision", () => {

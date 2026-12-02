@@ -223,44 +223,44 @@ const TEMPLATES: Record<string, { title: string; nodes: Array<[string, string, n
   business_model_canvas: {
     title: "Business Model Canvas",
     nodes: [
-      ["key_partners", "Key partners", 20, 20, 250, 230],
-      ["key_activities", "Key activities", 290, 20, 250, 110],
-      ["key_resources", "Key resources", 290, 140, 250, 110],
-      ["value_proposition", "Value proposition", 560, 20, 250, 410],
-      ["customer_relationships", "Customer relationships", 830, 20, 250, 110],
-      ["channels", "Channels", 830, 140, 250, 110],
-      ["customer_segments", "Customer segments", 830, 260, 250, 170],
-      ["cost_structure", "Cost structure", 20, 270, 520, 160],
-      ["revenue_streams", "Revenue streams", 560, 450, 520, 160],
+      ["key_partners", "Key partners", 20, 20, 150, 260],
+      ["key_activities", "Key activities", 180, 20, 150, 130],
+      ["key_resources", "Key resources", 180, 160, 150, 120],
+      ["value_proposition", "Value proposition", 340, 20, 160, 260],
+      ["customer_relationships", "Customer relationships", 510, 20, 140, 130],
+      ["channels", "Channels", 510, 160, 140, 120],
+      ["customer_segments", "Customer segments", 660, 20, 140, 260],
+      ["cost_structure", "Cost structure", 20, 290, 320, 150],
+      ["revenue_streams", "Revenue streams", 350, 290, 450, 150],
     ],
   },
   bcg_matrix: {
     title: "BCG matrix",
     nodes: [
-      ["stars", "Stars", 20, 20, 520, 300],
-      ["question_marks", "Question marks", 560, 20, 520, 300],
-      ["cash_cows", "Cash cows", 20, 340, 520, 300],
-      ["dogs", "Dogs", 560, 340, 520, 300],
+      ["stars", "Stars", 20, 60, 370, 260],
+      ["question_marks", "Question marks", 410, 60, 370, 260],
+      ["cash_cows", "Cash cows", 20, 340, 370, 260],
+      ["dogs", "Dogs", 410, 340, 370, 260],
     ],
   },
   swot_analysis: {
     title: "SWOT analysis",
     nodes: [
-      ["strengths", "Strengths", 20, 20, 520, 300],
-      ["weaknesses", "Weaknesses", 560, 20, 520, 300],
-      ["opportunities", "Opportunities", 20, 340, 520, 300],
-      ["threats", "Threats", 560, 340, 520, 300],
+      ["strengths", "Strengths", 20, 60, 370, 260],
+      ["weaknesses", "Weaknesses", 410, 60, 370, 260],
+      ["opportunities", "Opportunities", 20, 340, 370, 260],
+      ["threats", "Threats", 410, 340, 370, 260],
     ],
   },
   value_proposition: {
     title: "Value proposition",
     nodes: [
-      ["product_service", "Product & service", 20, 20, 260, 260],
-      ["customer_segments", "Customer segments", 300, 20, 260, 260],
-      ["customer_jobs", "Customer jobs", 580, 20, 260, 260],
-      ["pain_relievers", "Pain relievers", 20, 300, 260, 260],
-      ["gain_creators", "Gain creators", 300, 300, 260, 260],
-      ["competitors", "Competitors", 580, 300, 260, 260],
+      ["product_service", "Product & service", 20, 110, 250, 150],
+      ["customer_segments", "Customer segments", 280, 110, 250, 150],
+      ["customer_jobs", "Customer jobs", 540, 110, 260, 150],
+      ["pain_relievers", "Pain relievers", 20, 270, 250, 150],
+      ["gain_creators", "Gain creators", 280, 270, 250, 150],
+      ["competitors", "Competitors", 540, 270, 260, 150],
     ],
   },
 };
@@ -276,6 +276,10 @@ export function canvasFromTemplate(
 ): { title: string; nodes: CanvasNode[]; edges: CanvasEdge[] } {
   const template = TEMPLATES[templateId];
   if (template === undefined) throw new Error(`unknown canvas template: ${templateId}`);
+  const known = new Set(template.nodes.map(([id]) => id));
+  if (Object.keys(content).length > 0 && !Object.keys(content).some((key) => known.has(key))) {
+    throw new Error(`no content slots matched template ${templateId}; known keys: ${[...known].join(", ")}`);
+  }
   const nodes = template.nodes.map(([id, label, x, y, w, h], index) =>
     normalizeNode(
       {

@@ -9,6 +9,7 @@
 import type { Context } from "@earendil-works/chord/context";
 import type { ConversationId, Harness } from "@earendil-works/pi-durable";
 import { createConversationDocs } from "../tools/app/docs.ts";
+import { CANVAS_LIMITS, canvasFromTemplate, canvasId, clampTitle, templateIds, validateCanvas, type CanvasRecord } from "../tools/app/canvas/document.ts";
 import { CanvasOpError, applyCanvasOps } from "../tools/app/canvas/ops.ts";
 import { APP_ERROR, RpcError, appError, invalidParams } from "./errors.ts";
 import type { MethodParams, RpcMethod } from "./rpc.ts";
@@ -60,6 +61,63 @@ export function canvasMethods(deps: CanvasMethodDeps): Record<string, RpcMethod>
       return { canvas };
     },
 
+    "canvas.create": async (params) => {
+      const templateId = typeof params.templateId === "string" && params.templateId !== "" ? params.templateId : "blank_canvas";
+      if (!templateIds().includes(templateId)) throw invalidParams(`unknown canvas template: ${templateId}`);
+      const content = params.content !== undefined && typeof params.content === "object" && params.content !== null && !Array.isArray(params.content)
+        ? Object.fromEntries(Object.entries(params.content as Record<string, unknown>).filter(([, value]) => typeof value === "string").map(([key, value]) => [key, value as string]))
+        : {};
+      const built = canvasFromTemplate(templateId, "", content);
+      const canvas: CanvasRecord = {
+        id: canvasId(),
+        title: clampTitle(params.title, built.title),
+        revision: 1,
+        template_id: templateId,
+        nodes: built.nodes,
+        edges: built.edges,
+        updated_at: now().toISOString(),
+      };
+      const invalid = validateCanvas(canvas);
+      if (invalid !== null) throw invalidParams(invalid);
+      // 事务提交后 draft 里的对象会变成 pi-durable 的 overlay，不能再被 JSON 序列化；先取快照。
+      const snapshot = JSON.parse(JSON.stringify(canvas)) as CanvasRecord;
+      const docs = await host(params);
+      await docs.update((doc) => {
+        if (doc.canvases.length >= CANVAS_LIMITS.canvases) throw invalidParams(`too many canvases (max ${CANVAS_LIMITS.canvases})`);
+        doc.canvases.push(canvas);
+      });
+      return { canvas: snapshot };
+    },
+
+    "canvas.rename": async (params) => {
+      const canvasIdValue = requiredString(params, "canvasId");
+      if (typeof params.title !== "string") throw invalidParams("'title' must be a string");
+      const title = params.title.trim();
+      if (title === "") throw invalidParams("canvas title must not be empty");
+      if (title.length > CANVAS_LIMITS.title) throw invalidParams(`canvas title is too long (max ${CANVAS_LIMITS.title})`);
+      const docs = await host(params);
+      return await docs.update((doc) => {
+        const index = doc.canvases.findIndex((item) => item.id === canvasIdValue);
+        if (index < 0) throw appError("not_found", `canvas not found: ${canvasIdValue}`);
+        const canvas = doc.canvases[index]!;
+        canvas.title = title;
+        canvas.revision += 1;
+        canvas.updated_at = now().toISOString();
+        return { canvas: JSON.parse(JSON.stringify(canvas)) };
+      });
+    },
+
+    "canvas.delete": async (params) => {
+      const canvasIdValue = requiredString(params, "canvasId");
+      const docs = await host(params);
+      return await docs.update((doc) => {
+        const index = doc.canvases.findIndex((item) => item.id === canvasIdValue);
+        if (index < 0) throw appError("not_found", `canvas not found: ${canvasIdValue}`);
+        doc.canvases.splice(index, 1);
+        return { ok: true as const };
+      });
+    },
+
     "canvas.apply": async (params) => {
       const canvasId = requiredString(params, "canvasId");
       const baseRevision = params.baseRevision;
@@ -78,7 +136,7 @@ export function canvasMethods(deps: CanvasMethodDeps): Record<string, RpcMethod>
           const result = applyCanvasOps(current, ops, now());
           doc.canvases[index] = result.canvas;
           return {
-            canvas: result.canvas,
+            canvas: JSON.parse(JSON.stringify(result.canvas)),
             createdNodeIds: result.createdNodeIds,
             createdEdgeIds: result.createdEdgeIds,
             changedNodeIds: result.changedNodeIds,

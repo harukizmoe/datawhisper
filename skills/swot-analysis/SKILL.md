@@ -3,7 +3,7 @@ name: swot-analysis
 description: SWOT 分析，从内部优势/劣势和外部机会/威胁四个维度评估企业或产品的战略态势（strategy 战略分析）
 icon: 🔲
 tags: [mode-business, strategy, visualization]
-allowedTools: [canvas_create, canvas_get]
+allowedTools: [canvas_create, canvas_get, canvas_edit]
 ---
 # SWOT 分析
 

@@ -828,6 +828,16 @@ const SPECS: readonly ToolSpec[] = [
     discoverySummary: "Read a native canvas document and its revision.",
   }),
   new ToolSpec({
+    name: "canvas_edit",
+    category: "write",
+    defaultExposed: false,
+    discoverable: true,
+    skills: ["business-model-canvas", "bcg-matrix", "swot-analysis", "value-proposition"],
+    discoveryKeywords: ["商业模式画布", "价值主张", "bcg", "swot", "画布", "canvas", "diagram", "修改画布", "编辑图形"],
+    discoverySummary: "Atomically edit a native canvas with a base revision; returns changed ids and counts.",
+    confirmation: "explicit_request",
+  }),
+  new ToolSpec({
     name: "memory_read",
     category: "read",
     defaultExposed: false,

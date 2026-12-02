@@ -1680,6 +1680,39 @@
       "confirmation": "none"
     },
     {
+      "name": "canvas_edit",
+      "category": "write",
+      "defaultExposed": false,
+      "discoverable": true,
+      "discoveryKeywords": [
+        "bcg",
+        "canvas",
+        "diagram",
+        "swot",
+        "价值主张",
+        "修改画布",
+        "商业模式画布",
+        "画布",
+        "编辑图形"
+      ],
+      "discoverySummary": "Atomically edit a native canvas with a base revision; returns changed ids and counts.",
+      "commands": [],
+      "skills": [
+        "bcg-matrix",
+        "business-model-canvas",
+        "swot-analysis",
+        "value-proposition"
+      ],
+      "requiresDataSource": false,
+      "concurrencySafe": false,
+      "executionMode": "sync",
+      "jobThreshold": "",
+      "requiresRuntime": false,
+      "requiresWorkspace": false,
+      "sideEffect": "workspace",
+      "confirmation": "explicit_request"
+    },
+    {
       "name": "memory_read",
       "category": "read",
       "defaultExposed": false,
@@ -1723,6 +1756,7 @@
     "browser_screenshot",
     "browser_search",
     "canvas_create",
+    "canvas_edit",
     "canvas_get",
     "clean_data",
     "configure_hooks",
@@ -1798,7 +1832,7 @@
   "categoryCounts": {
     "read": 28,
     "interaction": 10,
-    "write": 21,
+    "write": 22,
     "analysis": 6,
     "output": 6
   }

@@ -50,6 +50,7 @@ func (a *app) chatPage(c *ui.Context) {
 	if a.cv.modelsErr != "" {
 		ui.Text(c, a.cv.modelsErr).FontSize(a.fs(textCaption)).TextColor(t.Danger).Padding(4, 24)
 	}
+	a.canvasShelf(c)
 	messages := a.chat.Messages
 	// 输入区固定在消息列下方，顶边有一条渐变把消息列的底部淡出。
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
@@ -203,6 +204,7 @@ func (a *app) chatHeader(c *ui.Context) {
 			})
 		}
 		ui.Toolbar(c, func() {
+			a.canvasHeaderButton(c)
 			if a.conv != 0 && iconTextButton(c, icons.Pencil, a.tr("chat.rename")).Tooltip(a.tr("chat.renameTip")).Clicked() {
 				a.openRename()
 			}
@@ -418,9 +420,6 @@ func (a *app) toolCard(c *ui.Context, m conversation.Message) {
 					a.openDashboard(tool.DashboardID)
 				}
 			})
-		}
-		if tool.Canvas != nil {
-			a.canvasCard(c, *tool.Canvas)
 		}
 	})
 }

@@ -3,7 +3,7 @@ name: business-model-canvas
 description: 商业模式画布（BMC）分析，用 9 个模块拆解产品的客户、价值、渠道、收入和成本（business model 商业模式）
 icon: 🗺
 tags: [mode-business, strategy]
-allowedTools: [canvas_create, canvas_get]
+allowedTools: [canvas_create, canvas_get, canvas_edit]
 ---
 # 商业模式画布分析
 
@@ -65,7 +65,7 @@ allowedTools: [canvas_create, canvas_get]
 
 如果画布内容需要更新：
 1. `canvas_get` — 取回当前文档与 revision
-2. 当前版本不提供局部编辑；按同一模板重新调用 `canvas_create` 生成新画布
+2. `canvas_edit` — 以该 revision 为 `base_revision`，批量提交 `update_node`/`add_node` 等操作；冲突时重新读取再重试
 
 ## 分析要点
 

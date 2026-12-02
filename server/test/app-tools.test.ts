@@ -843,6 +843,13 @@ describe("artifacts, web and diagrams", () => {
     const doc = JSON.parse(textOf(current)) as { nodes: { text: string }[] };
     expect(doc.nodes.map((node) => node.text)).toContain("Star product");
 
+    const badContent = await run(byName(tools, "canvas_create"), {
+      template_id: "swot_analysis",
+      content: { unknown_key: "x" },
+    });
+    expect(badContent.isError).toBe(true);
+    expect(textOf(badContent)).toContain("no content slots matched template swot_analysis");
+
     const missing = await run(byName(tools, "canvas_get"), { canvas_id: "cv_missing" });
     expect(missing.isError).toBe(true);
     expect(textOf(missing)).toContain("canvas not found");
@@ -866,11 +873,43 @@ describe("artifacts, web and diagrams", () => {
     expect(cycle.isError).toBe(true);
     expect(textOf(cycle)).toContain("cycle");
 
-    const tooMany = await run(byName(tools, "canvas_create"), {
-      nodes: Array.from({ length: 501 }, (_, index) => ({ id: `n${index}` })),
+
+    const edited = await run(byName(tools, "canvas_edit"), {
+      canvas_id: details.canvas_id,
+      base_revision: 1,
+      ops: [
+        { op: "update_node", id: "stars", patch: { text: "Star business" } },
+        { op: "add_node", node: { id: "extra", kind: "rect", x: 40, y: 640, w: 120, h: 60, text: "Extra" } },
+      ],
     });
-    expect(tooMany.isError).toBe(true);
-    expect(textOf(tooMany)).toContain("too many nodes (max 500)");
+    expect(edited.isError).toBeUndefined();
+    const editDetails = edited.details as { revision: number; changed_node_ids: string[]; created_node_ids: string[] };
+    expect(editDetails.revision).toBe(2);
+    expect(editDetails.changed_node_ids).toEqual(["stars"]);
+    expect(editDetails.created_node_ids).toEqual(["extra"]);
+    expect(textOf(edited)).not.toContain("\"nodes\"");
+
+    const conflict = await run(byName(tools, "canvas_edit"), {
+      canvas_id: details.canvas_id,
+      base_revision: 1,
+      ops: [{ op: "update_node", id: "stars", patch: { text: "stale" } }],
+    });
+    expect(conflict.isError).toBe(true);
+    expect(textOf(conflict)).toContain("current revision 2");
+    expect(textOf(conflict)).toContain("canvas_get");
+
+    const atomic = await run(byName(tools, "canvas_edit"), {
+      canvas_id: details.canvas_id,
+      base_revision: 2,
+      ops: [
+        { op: "update_node", id: "stars", patch: { text: "half" } },
+        { op: "update_node", id: "missing", patch: { text: "nope" } },
+      ],
+    });
+    expect(atomic.isError).toBe(true);
+    expect(textOf(atomic)).toContain("operation 1");
+    const unchanged = await run(byName(tools, "canvas_get"), { canvas_id: details.canvas_id });
+    expect(textOf(unchanged)).not.toContain("half");
   });
 });
 
